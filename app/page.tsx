@@ -15,6 +15,12 @@ export default function Home(){
  const [password,setPassword]=useState("");
  const [display,setDisplay]=useState("");
  const [bio,setBio]=useState("");
+ const [country,setCountry]=useState("");
+ const [website,setWebsite]=useState("");
+ const [opening,setOpening]=useState("");
+ const [chessTitle,setChessTitle]=useState("");
+ const [avatarUrl,setAvatarUrl]=useState("");
+ const [avatarFile,setAvatarFile]=useState<File|null>(null);
  const [message,setMessage]=useState("");
  const [busy,setBusy]=useState(false);
  const [games,setGames]=useState<Game[]>([]);
@@ -37,8 +43,8 @@ export default function Home(){
   if(!supabase||!user)return;
   let alive=true;
   const loadProfile=async()=>{
-   const {data}=await supabase!.from("profiles").select("username,display_name,bio").eq("id",user.id).maybeSingle();
-   if(alive&&data){setUsername(data.username??"");setDisplay(data.display_name??"");setBio(data.bio??"");}
+   const {data}=await supabase!.from("profiles").select("username,display_name,bio,country,website_url,favorite_opening,chess_title,avatar_url").eq("id",user.id).maybeSingle();
+   if(alive&&data){setUsername(data.username??"");setDisplay(data.display_name??"");setBio(data.bio??"");setCountry(data.country??"");setWebsite(data.website_url??"");setOpening(data.favorite_opening??"");setChessTitle(data.chess_title??"");setAvatarUrl(data.avatar_url??"");}
   };
   void loadProfile();
   return ()=>{alive=false;};
@@ -73,7 +79,18 @@ export default function Home(){
  async function save(e:FormEvent){
   e.preventDefault();if(!supabase||!user)return;setBusy(true);setMessage("");
   const name=display.trim()||username||user.email?.split("@")[0]||"player";
-  const r=await supabase.from("profiles").update({display_name:name,bio:bio.trim()}).eq("id",user.id);
+  let nextAvatar=avatarUrl;
+  if(avatarFile){
+   if(avatarFile.size>2*1024*1024){setBusy(false);setMessage("Please choose an image smaller than 2 MB.");return;}
+   if(!["image/jpeg","image/png","image/webp"].includes(avatarFile.type)){setBusy(false);setMessage("Use a JPG, PNG, or WebP image.");return;}
+   const ext=avatarFile.type==="image/png"?"png":avatarFile.type==="image/webp"?"webp":"jpg";
+   const path=`${user.id}/${crypto.randomUUID()}.${ext}`;
+   const upload=await supabase.storage.from("avatars").upload(path,avatarFile,{contentType:avatarFile.type,cacheControl:"3600",upsert:false});
+   if(upload.error){setBusy(false);setMessage(upload.error.message);return;}
+   nextAvatar=supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+  }
+  const r=await supabase.from("profiles").update({display_name:name,bio:bio.trim(),country:country.trim()||null,website_url:website.trim()||null,favorite_opening:opening.trim()||null,chess_title:chessTitle||null,avatar_url:nextAvatar||null}).eq("id",user.id);
+  if(!r.error){setAvatarUrl(nextAvatar);setAvatarFile(null);}
   setBusy(false);setMessage(r.error?.message??"Profile updated.");
  }
  async function logout(){if(supabase){await supabase.from("player_presence").delete().eq("user_id",user?.id);await supabase.auth.signOut();}}
@@ -87,10 +104,10 @@ export default function Home(){
    <div className="account-panel">
     {user ? (
      <div>
-      <div className="profile-heading"><div className="avatar">{(display||username||user.email||"P").charAt(0).toUpperCase()}</div><div><strong>{display||username||"Chess Player"}</strong><small>@{username||"player"}</small></div></div><p>Player ID: {user.id}</p>
+      <div className="profile-heading">{avatarUrl?<img className="avatar avatar-image" src={avatarUrl} alt="Your profile avatar"/>:<div className="avatar">{(display||username||user.email||"P").charAt(0).toUpperCase()}</div>}<div><strong>{display||username||"Chess Player"}</strong><small>@{username||"player"}</small></div></div><p className="profile-public-link"><a href={`/players/${encodeURIComponent(username)}`}>View your public player profile ↗</a></p>
       <form onSubmit={save}>
        <label>Username<input value={username} readOnly/><small className="field-note">Usernames are unique and cannot be changed here.</small></label><label>Display name<input value={display} onChange={e=>setDisplay(e.target.value)} maxLength={40} placeholder="Your display name"/></label>
-       <label>About you<textarea value={bio} onChange={e=>setBio(e.target.value)} maxLength={240} rows={3} placeholder="Tell players about yourself"/></label>
+       <label>Profile photo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setAvatarFile(e.target.files?.[0]??null)}/><small className="field-note">JPG, PNG or WebP · maximum 2 MB.</small></label>\n       <label>About you<textarea value={bio} onChange={e=>setBio(e.target.value)} maxLength={240} rows={3} placeholder="Tell players about yourself"/></label>\n       <label>Country or region<input value={country} onChange={e=>setCountry(e.target.value)} maxLength={80} placeholder="e.g. Philippines"/></label>\n       <label>Website<input type="url" value={website} onChange={e=>setWebsite(e.target.value)} maxLength={200} placeholder="https://yourwebsite.com"/></label>\n       <label>Favorite opening<input value={opening} onChange={e=>setOpening(e.target.value)} maxLength={80} placeholder="e.g. Sicilian Defense"/></label>\n       <label>Chess title<select value={chessTitle} onChange={e=>setChessTitle(e.target.value)}><option value="">No title / not listed</option>{["GM","IM","FM","CM","WGM","WIM","WFM","WCM"].map(t=><option key={t} value={t}>{t}</option>)}</select></label>
        <button className="submit" disabled={busy}>{busy?"Saving…":"Save profile ↗"}</button>
       </form>
       <button className="secondary-button" onClick={logout}>Sign out</button>
