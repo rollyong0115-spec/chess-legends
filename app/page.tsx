@@ -20,6 +20,14 @@ export default function Home(){
  const [games,setGames]=useState<Game[]>([]);
  const [counts,setCounts]=useState<Counts>(emptyCounts);
  useEffect(()=>{
+  if(!supabase)return;
+  let alive=true;
+  const refresh=async()=>{const {data}=await supabase!.rpc("get_live_player_counts");if(alive&&data?.[0])setCounts(data[0] as Counts);};
+  void refresh();
+  const timer=setInterval(()=>void refresh(),30000);
+  return ()=>{alive=false;clearInterval(timer);};
+ },[]);
+ useEffect(()=>{
   if(!supabase){setMessage("Supabase is not configured. Add your project URL and publishable key in Vercel, then redeploy.");return;}
   supabase.auth.getUser().then(({data})=>setUser(data.user));
   const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,s)=>setUser(s?.user??null));
@@ -55,7 +63,7 @@ export default function Home(){
  async function save(e:FormEvent){
   e.preventDefault();if(!supabase||!user)return;setBusy(true);setMessage("");
   const name=display.trim()||username||user.email?.split("@")[0]||"player";
-  const r=await supabase.from("profiles").upsert({id:user.id,display_name:name,bio:bio.trim(),username:username.trim()||name.toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,20)},{onConflict:"id"});
+  const r=await supabase.from("profiles").update({display_name:name,bio:bio.trim()}).eq("id",user.id);
   setBusy(false);setMessage(r.error?.message??"Profile updated.");
  }
  async function logout(){if(supabase){await supabase.from("player_presence").delete().eq("user_id",user?.id);await supabase.auth.signOut();}}
