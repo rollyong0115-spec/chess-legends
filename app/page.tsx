@@ -21,7 +21,7 @@ export default function Home(){
  },[]);
  async function auth(e:FormEvent){
   e.preventDefault();if(!supabase)return;setBusy(true);setMessage("");
-  const r=mode==="signup"?await supabase.auth.signUp({email,password,options:{data:{username:username.trim(),display_name:username.trim()}}}):await supabase.auth.signInWithPassword({email,password});
+  const r=mode==="signup"?await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin,data:{username:username.trim(),display_name:username.trim()}}}):await supabase.auth.signInWithPassword({email,password});
   setBusy(false);setMessage(r.error?.message??(mode==="signup"?"Account created. Check your email if confirmation is enabled.":"Signed in successfully."));
  }
  async function save(e:FormEvent){
