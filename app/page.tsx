@@ -36,6 +36,16 @@ export default function Home(){
  useEffect(()=>{
   if(!supabase||!user)return;
   let alive=true;
+  const loadProfile=async()=>{
+   const {data}=await supabase!.from("profiles").select("username,display_name,bio").eq("id",user.id).maybeSingle();
+   if(alive&&data){setUsername(data.username??"");setDisplay(data.display_name??"");setBio(data.bio??"");}
+  };
+  void loadProfile();
+  return ()=>{alive=false;};
+ },[user]);
+ useEffect(()=>{
+  if(!supabase||!user)return;
+  let alive=true;
   const heartbeat=async()=>{await supabase!.from("player_presence").upsert({user_id:user.id,status:"active",last_seen:new Date().toISOString()},{onConflict:"user_id"});};
   const refreshCounts=async()=>{const {data}=await supabase!.rpc("get_live_player_counts");if(alive&&data?.[0])setCounts(data[0] as Counts);};
   const loadHistory=async()=>{const {data}=await supabase!.from("games").select("id,status,result,started_at,completed_at,time_control,white_player_id,black_player_id").or("white_player_id.eq."+user.id+",black_player_id.eq."+user.id).order("started_at",{ascending:false}).limit(12);if(alive&&data)setGames(data as Game[]);};
@@ -68,7 +78,7 @@ export default function Home(){
  }
  async function logout(){if(supabase){await supabase.from("player_presence").delete().eq("user_id",user?.id);await supabase.auth.signOut();}}
  return <main>
-  <nav className="nav"><a className="brand" href="#">♞ CHESS LEGENDS</a><a className="nav-link" href="#account">PLAYER ACCOUNT</a></nav>
+  <nav className="nav"><a className="brand" href="#">♞ CHESS LEGENDS</a><div className="nav-links"><a className="nav-link" href="/players">PLAYER DIRECTORY</a><a className="nav-link" href="#account">PLAYER ACCOUNT</a></div></nav>
   <section className="hero"><div className="eyebrow">✦ THE NEXT MOVE IS YOURS</div><h1>PLAY WITH <em>PURPOSE.</em><br/>RISE TO LEGEND.</h1><p className="intro">Your arena for brilliant moves, fierce rivalries, and legendary communities. First, create your player identity.</p><div className="hero-actions"><a className="primary" href="#account">Enter the arena ↗</a></div><div className="stats"><div><strong>01</strong><span>CREATE YOUR IDENTITY</span></div><div><strong>02</strong><span>BUILD YOUR PROFILE</span></div><div><strong>03</strong><span>JOIN THE COMMUNITY</span></div></div></section>
   <section className="features"><div className="section-kicker">YOUR PLAYER IDENTITY</div><h2>YOUR ACCOUNT.<br/><em>YOUR LEGACY.</em></h2><div className="feature-grid"><article><b>♟</b><h3>Player Profile</h3><p>Choose a username and introduce yourself.</p></article><article><b>✦</b><h3>Your Progress</h3><p>Your future rating and achievements will live here.</p></article><article><b>⌘</b><h3>Account Control</h3><p>Securely sign in and manage your identity.</p></article></div></section>
   <section className="live-section"><div className="section-kicker">THE COMMUNITY RIGHT NOW</div><h2>THE ARENA IS <em>ALIVE.</em></h2><div className="live-grid"><article><strong>{counts.total_online}</strong><span>ONLINE NOW</span></article><article><strong>{counts.active}</strong><span>ACTIVE</span></article><article><strong>{counts.playing}</strong><span>PLAYING</span></article><article><strong>{counts.watching}</strong><span>WATCHING</span></article></div><p className="live-note">Live counts refresh automatically. Playing and watching counts will populate when game and spectator modes are enabled.</p></section>
@@ -77,9 +87,9 @@ export default function Home(){
    <div className="account-panel">
     {user ? (
      <div>
-      <h3>{user.email}</h3><p>Player ID: {user.id}</p>
+      <div className="profile-heading"><div className="avatar">{(display||username||user.email||"P").charAt(0).toUpperCase()}</div><div><strong>{display||username||"Chess Player"}</strong><small>@{username||"player"}</small></div></div><p>Player ID: {user.id}</p>
       <form onSubmit={save}>
-       <label>Display name<input value={display} onChange={e=>setDisplay(e.target.value)} maxLength={40} placeholder="Your display name"/></label>
+       <label>Username<input value={username} readOnly/><small className="field-note">Usernames are unique and cannot be changed here.</small></label><label>Display name<input value={display} onChange={e=>setDisplay(e.target.value)} maxLength={40} placeholder="Your display name"/></label>
        <label>About you<textarea value={bio} onChange={e=>setBio(e.target.value)} maxLength={240} rows={3} placeholder="Tell players about yourself"/></label>
        <button className="submit" disabled={busy}>{busy?"Saving…":"Save profile ↗"}</button>
       </form>
