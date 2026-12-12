@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect,useState,type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
 
@@ -29,5 +30,5 @@ export default function ResetPassword(){
   await supabase.auth.signOut();
   setReady(false);
  }
- return <main className="reset-page"><nav className="nav"><a className="brand" href="/">♞ CHESS LEGENDS</a><a className="nav-link" href="/">BACK TO HOME</a></nav><section className="reset-card"><div className="section-kicker">ACCOUNT SECURITY</div><h1>RESET YOUR <em>PASSWORD.</em></h1><p>{message}</p>{ready&&<form onSubmit={update}><label>New password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={8} autoComplete="new-password" placeholder="At least 8 characters"/></label><button className="submit" disabled={busy}>{busy?"Updating…":"Save new password ↗"}</button></form>}<a className="back-link" href="/">Return to Chess Legends</a></section></main>;
+ return <main className="reset-page"><nav className="nav"><Link className="brand" href="/">♞ CHESS LEGENDS</Link><Link className="nav-link" href="/">BACK TO HOME</Link></nav><section className="reset-card"><div className="section-kicker">ACCOUNT SECURITY</div><h1>RESET YOUR <em>PASSWORD.</em></h1><p>{message}</p>{ready&&<form onSubmit={update}><label>New password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={8} autoComplete="new-password" placeholder="At least 8 characters"/></label><button className="submit" disabled={busy}>{busy?"Updating…":"Save new password ↗"}</button></form>}<Link className="back-link" href="/">Return to Chess Legends</Link></section></main>;
 }
