@@ -21,6 +21,8 @@ export default function Home(){
  const [chessTitle,setChessTitle]=useState("");
  const [avatarUrl,setAvatarUrl]=useState("");
  const [avatarFile,setAvatarFile]=useState<File|null>(null);
+ const [avatarPreview,setAvatarPreview]=useState("");
+ const [avatarPreview,setAvatarPreview]=useState("");
  const [message,setMessage]=useState("");
  const [busy,setBusy]=useState(false);
  const [games,setGames]=useState<Game[]>([]);
@@ -93,8 +95,8 @@ export default function Home(){
    if(upload.error){setBusy(false);setMessage(upload.error.message);return;}
    nextAvatar=supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
   }
-  const r=await supabase.from("profiles").update({username:cleanUsername,display_name:name,bio:bio.trim(),country:country.trim()||null,website_url:website.trim()||null,favorite_opening:opening.trim()||null,chess_title:chessTitle||null,avatar_url:nextAvatar||null}).eq("id",user.id).select("id").single();
-  if(!r.error){setAvatarUrl(nextAvatar);setAvatarFile(null);setUsername(cleanUsername);setMessage("Profile saved successfully.");}
+  const r=await supabase.from("profiles").upsert({id:user.id,username:cleanUsername,display_name:name,bio:bio.trim(),country:country.trim()||null,website_url:website.trim()||null,favorite_opening:opening.trim()||null,chess_title:chessTitle||null,avatar_url:nextAvatar||null},{onConflict:"id"}).select("id").single();
+  if(!r.error){setAvatarUrl(nextAvatar);setAvatarFile(null);setAvatarPreview("");setUsername(cleanUsername);setMessage("Profile saved successfully.");}
   else setMessage(r.error.code==="23505"?"That username is already taken. Please choose another.":r.error.message);
   setBusy(false);
  }
@@ -109,10 +111,10 @@ export default function Home(){
    <div className="account-panel">
     {user ? (
      <div>
-      <div className="profile-heading">{avatarUrl?<img className="avatar avatar-image" src={avatarUrl} alt="Your profile avatar"/>:<div className="avatar">{(display||username||user.email||"P").charAt(0).toUpperCase()}</div>}<div><strong>{display||username||"Chess Player"}</strong><small>@{username||"player"}</small></div></div><p className="profile-public-link"><a href={`/players/${encodeURIComponent(username)}`}>View your public player profile ↗</a></p>
+      <div className="profile-heading">{(avatarPreview||avatarUrl)?<img className="avatar avatar-image" src={avatarPreview||avatarUrl} alt="Your profile avatar"/>:<div className="avatar">{(display||username||user.email||"P").charAt(0).toUpperCase()}</div>}<div><strong>{display||username||"Chess Player"}</strong><small>@{username||"player"}</small></div></div><p className="profile-public-link"><a href={`/players/${encodeURIComponent(username)}`}>View your public player profile ↗</a></p>
       <form onSubmit={save}>
        <label>Username<input value={username} onChange={e=>setUsername(e.target.value)} required minLength={3} maxLength={20} pattern="[A-Za-z0-9_]+" autoComplete="username"/><small className="field-note">3–20 characters. Letters, numbers and underscores only. Must be unique.</small></label><label>Display name<input value={display} onChange={e=>setDisplay(e.target.value)} maxLength={40} placeholder="Your display name"/></label>
-       <label>Profile photo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setAvatarFile(e.target.files?.[0]??null)}/><small className="field-note">JPG, PNG or WebP · maximum 2 MB.</small></label>
+       <label>Profile photo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const file=e.target.files?.[0]??null;setAvatarFile(file);setAvatarPreview(file?URL.createObjectURL(file):"");}}/><small className="field-note">JPG, PNG or WebP · maximum 2 MB.</small></label>
        <label>About you<textarea value={bio} onChange={e=>setBio(e.target.value)} maxLength={240} rows={3} placeholder="Tell players about yourself"/></label>
        <label>Country or region<input value={country} onChange={e=>setCountry(e.target.value)} maxLength={80} placeholder="e.g. Philippines"/></label>
        <label>Website<input type="url" value={website} onChange={e=>setWebsite(e.target.value)} maxLength={200} placeholder="https://yourwebsite.com"/></label>
