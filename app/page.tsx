@@ -78,7 +78,11 @@ export default function Home(){
  }
  async function save(e:FormEvent){
   e.preventDefault();if(!supabase||!user)return;setBusy(true);setMessage("");
-  const name=display.trim()||username||user.email?.split("@")[0]||"player";
+  const cleanUsername=username.trim();
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(cleanUsername)){setBusy(false);setMessage("Username must be 3–20 characters using letters, numbers, or underscores.");return;}
+  const availability=await supabase.rpc("is_username_available",{candidate:cleanUsername});
+  if(availability.error||availability.data!==true){setBusy(false);setMessage(availability.error?.message??"That username is already taken. Please choose another.");return;}
+  const name=display.trim()||cleanUsername||user.email?.split("@")[0]||"player";
   let nextAvatar=avatarUrl;
   if(avatarFile){
    if(avatarFile.size>2*1024*1024){setBusy(false);setMessage("Please choose an image smaller than 2 MB.");return;}
@@ -89,9 +93,10 @@ export default function Home(){
    if(upload.error){setBusy(false);setMessage(upload.error.message);return;}
    nextAvatar=supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
   }
-  const r=await supabase.from("profiles").update({display_name:name,bio:bio.trim(),country:country.trim()||null,website_url:website.trim()||null,favorite_opening:opening.trim()||null,chess_title:chessTitle||null,avatar_url:nextAvatar||null}).eq("id",user.id);
-  if(!r.error){setAvatarUrl(nextAvatar);setAvatarFile(null);}
-  setBusy(false);setMessage(r.error?.message??"Profile updated.");
+  const r=await supabase.from("profiles").update({username:cleanUsername,display_name:name,bio:bio.trim(),country:country.trim()||null,website_url:website.trim()||null,favorite_opening:opening.trim()||null,chess_title:chessTitle||null,avatar_url:nextAvatar||null}).eq("id",user.id).select("id").single();
+  if(!r.error){setAvatarUrl(nextAvatar);setAvatarFile(null);setUsername(cleanUsername);setMessage("Profile saved successfully.");}
+  else setMessage(r.error.code==="23505"?"That username is already taken. Please choose another.":r.error.message);
+  setBusy(false);
  }
  async function logout(){if(supabase){await supabase.from("player_presence").delete().eq("user_id",user?.id);await supabase.auth.signOut();}}
  return <main>
@@ -106,7 +111,7 @@ export default function Home(){
      <div>
       <div className="profile-heading">{avatarUrl?<img className="avatar avatar-image" src={avatarUrl} alt="Your profile avatar"/>:<div className="avatar">{(display||username||user.email||"P").charAt(0).toUpperCase()}</div>}<div><strong>{display||username||"Chess Player"}</strong><small>@{username||"player"}</small></div></div><p className="profile-public-link"><a href={`/players/${encodeURIComponent(username)}`}>View your public player profile ↗</a></p>
       <form onSubmit={save}>
-       <label>Username<input value={username} readOnly/><small className="field-note">Usernames are unique and cannot be changed here.</small></label><label>Display name<input value={display} onChange={e=>setDisplay(e.target.value)} maxLength={40} placeholder="Your display name"/></label>
+       <label>Username<input value={username} onChange={e=>setUsername(e.target.value)} required minLength={3} maxLength={20} pattern="[A-Za-z0-9_]+" autoComplete="username"/><small className="field-note">3–20 characters. Letters, numbers and underscores only. Must be unique.</small></label><label>Display name<input value={display} onChange={e=>setDisplay(e.target.value)} maxLength={40} placeholder="Your display name"/></label>
        <label>Profile photo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setAvatarFile(e.target.files?.[0]??null)}/><small className="field-note">JPG, PNG or WebP · maximum 2 MB.</small></label>\n       <label>About you<textarea value={bio} onChange={e=>setBio(e.target.value)} maxLength={240} rows={3} placeholder="Tell players about yourself"/></label>\n       <label>Country or region<input value={country} onChange={e=>setCountry(e.target.value)} maxLength={80} placeholder="e.g. Philippines"/></label>\n       <label>Website<input type="url" value={website} onChange={e=>setWebsite(e.target.value)} maxLength={200} placeholder="https://yourwebsite.com"/></label>\n       <label>Favorite opening<input value={opening} onChange={e=>setOpening(e.target.value)} maxLength={80} placeholder="e.g. Sicilian Defense"/></label>\n       <label>Chess title<select value={chessTitle} onChange={e=>setChessTitle(e.target.value)}><option value="">No title / not listed</option>{["GM","IM","FM","CM","WGM","WIM","WFM","WCM"].map(t=><option key={t} value={t}>{t}</option>)}</select></label>
        <button className="submit" disabled={busy}>{busy?"Saving…":"Save profile ↗"}</button>
       </form>
