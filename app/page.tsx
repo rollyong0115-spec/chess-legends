@@ -52,13 +52,13 @@ export default function Home(){
    const available=await supabase.rpc("is_username_available",{candidate:clean});
    if(available.error||available.data!==true){setBusy(false);setMessage(available.error?.message??"That username is already taken. Please choose another.");return;}
   }
-  const r=mode==="signup"?await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin,data:{username:username.trim(),display_name:username.trim()}}}):await supabase.auth.signInWithPassword({email,password});
+  const r=mode==="signup"?await supabase.auth.signUp({email,password,options:{emailRedirectTo:"https://chess-legends-eta.vercel.app",data:{username:username.trim(),display_name:username.trim()}}}):await supabase.auth.signInWithPassword({email,password});
   setBusy(false);setMessage(r.error?.message??(mode==="signup"?"Account created. Check your email if confirmation is enabled.":"Signed in successfully."));
  }
  async function sendReset(e:FormEvent){
   e.preventDefault();if(!supabase)return;setBusy(true);setMessage("");
-  const r=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:window.location.origin+"/reset-password"});
-  setBusy(false);setMessage(r.error?.message??"Password reset email sent. Open the newest email and use its reset button.");
+  const r=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:"https://chess-legends-eta.vercel.app/reset-password"});
+  setBusy(false);setMessage(r.error?.message?.toLowerCase().includes("rate limit")?"Supabase has temporarily limited password-reset emails because too many were requested. Please wait before trying again, then check Inbox and Spam.":r.error?.message??"Password reset email sent. Check Inbox and Spam.");
  }
  async function save(e:FormEvent){
   e.preventDefault();if(!supabase||!user)return;setBusy(true);setMessage("");
