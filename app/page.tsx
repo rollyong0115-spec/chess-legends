@@ -72,8 +72,45 @@ export default function Home(){
   <section className="hero"><div className="eyebrow">✦ THE NEXT MOVE IS YOURS</div><h1>PLAY WITH <em>PURPOSE.</em><br/>RISE TO LEGEND.</h1><p className="intro">Your arena for brilliant moves, fierce rivalries, and legendary communities. First, create your player identity.</p><div className="hero-actions"><a className="primary" href="#account">Enter the arena ↗</a></div><div className="stats"><div><strong>01</strong><span>CREATE YOUR IDENTITY</span></div><div><strong>02</strong><span>BUILD YOUR PROFILE</span></div><div><strong>03</strong><span>JOIN THE COMMUNITY</span></div></div></section>
   <section className="features"><div className="section-kicker">YOUR PLAYER IDENTITY</div><h2>YOUR ACCOUNT.<br/><em>YOUR LEGACY.</em></h2><div className="feature-grid"><article><b>♟</b><h3>Player Profile</h3><p>Choose a username and introduce yourself.</p></article><article><b>✦</b><h3>Your Progress</h3><p>Your future rating and achievements will live here.</p></article><article><b>⌘</b><h3>Account Control</h3><p>Securely sign in and manage your identity.</p></article></div></section>
   <section className="live-section"><div className="section-kicker">THE COMMUNITY RIGHT NOW</div><h2>THE ARENA IS <em>ALIVE.</em></h2><div className="live-grid"><article><strong>{counts.total_online}</strong><span>ONLINE NOW</span></article><article><strong>{counts.active}</strong><span>ACTIVE</span></article><article><strong>{counts.playing}</strong><span>PLAYING</span></article><article><strong>{counts.watching}</strong><span>WATCHING</span></article></div><p className="live-note">Live counts refresh automatically. Playing and watching counts will populate when game and spectator modes are enabled.</p></section>
-  <section className="account" id="account"><div><div className="section-kicker">PLAYER ACCOUNT CENTER</div><h2>{user?"WELCOME BACK.":"TAKE YOUR"}<br/><em>{user?"PLAYER.":"SEAT AT THE BOARD."}</em></h2><p>{user?"Manage your Chess Legends profile and review your match history.":"Create your player identity to get started."}</p></div>
-   <div className="account-panel">{user?<><h3>{user.email}</h3><p>Player ID: {user.id}</p><form onSubmit={save}><label>Display name<input value={display} onChange={e=>setDisplay(e.target.value)} maxLength={40} placeholder="Your display name"/></label><label>About you<textarea value={bio} onChange={e=>setBio(e.target.value)} maxLength={240} rows={3} placeholder="Tell players about yourself"/></label><button className="submit" disabled={busy}>{busy?"Saving…":"Save profile ↗"}</button></form><button className="secondary-button" onClick={logout}>Sign out</button><div className="history"><h3>YOUR MATCH HISTORY</h3>{games.length===0?<p>No games recorded yet. Your completed and recent games will appear here.</p>:games.map(g=><article className="history-row" key={g.id}><div><strong>{g.status==="completed"?"Completed match":"Game in progress"}</strong><small>{g.time_control||"Standard"} · {g.started_at?new Date(g.started_at).toLocaleString():"Date pending"}</small></div><span>{g.result||g.status}</span></article>)}</div></>:<>{mode==="reset"?<><h3>Reset your password</h3><p>Enter your account email and we will send you a secure reset link.</p><form onSubmit={sendReset}><label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="you@example.com"/></label><button className="submit" disabled={busy}>{busy?"Sending…":"Send reset link ↗"}</button></form><button type="button" className="secondary-button" onClick={()=>{setMode("signin");setMessage("");}}>Back to sign in</button></>:<><div className="tabs"><button type="button" className={mode==="signup"?"active":""} onClick={()=>{setMode("signup");setMessage("");}}>Create account</button><button type="button" className={mode==="signin"?"active":""} onClick={()=>{setMode("signin");setMessage("");}}>Sign in</button></div><form onSubmit={auth}>{mode==="signup"&&<label>Player username<input value={username} onChange={e=>setUsername(e.target.value)} required minLength={3} maxLength={20} pattern="[A-Za-z0-9_]+" placeholder="Choose a username"/></label>}<label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="you@example.com"/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={8} placeholder="At least 8 characters"/></label><button className="submit" disabled={busy}>{busy?"Please wait…":mode==="signup"?"Create player account ↗":"Sign in ↗"}</button></form>{mode==="signin"&&<button type="button" className="text-button" onClick={()=>{setMode("reset");setMessage("");}}>Forgot password?</button>}</>}</>}{message&&<p className="message">{message}</p>}<small className="security-note">Secure authentication powered by Supabase.</small></div>}
-  </section><footer><a className="brand" href="#">♞ CHESS LEGENDS</a><span>PLAY. COMPETE. RISE.</span><span>© 2026 CHESS LEGENDS</span></footer>
+  <section className="account" id="account">
+   <div><div className="section-kicker">PLAYER ACCOUNT CENTER</div><h2>{user?"WELCOME BACK.":"TAKE YOUR"}<br/><em>{user?"PLAYER.":"SEAT AT THE BOARD."}</em></h2><p>{user?"Manage your Chess Legends profile and review your match history.":"Create your player identity to get started."}</p></div>
+   <div className="account-panel">
+    {user ? (
+     <div>
+      <h3>{user.email}</h3><p>Player ID: {user.id}</p>
+      <form onSubmit={save}>
+       <label>Display name<input value={display} onChange={e=>setDisplay(e.target.value)} maxLength={40} placeholder="Your display name"/></label>
+       <label>About you<textarea value={bio} onChange={e=>setBio(e.target.value)} maxLength={240} rows={3} placeholder="Tell players about yourself"/></label>
+       <button className="submit" disabled={busy}>{busy?"Saving…":"Save profile ↗"}</button>
+      </form>
+      <button className="secondary-button" onClick={logout}>Sign out</button>
+      <div className="history"><h3>YOUR MATCH HISTORY</h3>
+       {games.length===0 ? <p>No games recorded yet. Your recent games will appear here.</p> : games.map(g=>(
+        <article className="history-row" key={g.id}><div><strong>{g.status==="completed"?"Completed match":"Game in progress"}</strong><small>{g.time_control||"Standard"} · {g.started_at?new Date(g.started_at).toLocaleString():"Date pending"}</small></div><span>{g.result||g.status}</span></article>
+       ))}
+      </div>
+     </div>
+    ) : mode==="reset" ? (
+     <div><h3>Reset your password</h3><p>Enter your account email and we will send you a secure reset link.</p>
+      <form onSubmit={sendReset}><label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="you@example.com"/></label><button className="submit" disabled={busy}>{busy?"Sending…":"Send reset link ↗"}</button></form>
+      <button type="button" className="secondary-button" onClick={()=>{setMode("signin");setMessage("");}}>Back to sign in</button>
+     </div>
+    ) : (
+     <div>
+      <div className="tabs"><button type="button" className={mode==="signup"?"active":""} onClick={()=>{setMode("signup");setMessage("");}}>Create account</button><button type="button" className={mode==="signin"?"active":""} onClick={()=>{setMode("signin");setMessage("");}}>Sign in</button></div>
+      <form onSubmit={auth}>
+       {mode==="signup"&&<label>Player username<input value={username} onChange={e=>setUsername(e.target.value)} required minLength={3} maxLength={20} pattern="[A-Za-z0-9_]+" placeholder="Choose a username"/></label>}
+       <label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="you@example.com"/></label>
+       <label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={8} placeholder="At least 8 characters"/></label>
+       <button className="submit" disabled={busy}>{busy?"Please wait…":mode==="signup"?"Create player account ↗":"Sign in ↗"}</button>
+      </form>
+      {mode==="signin"&&<button type="button" className="text-button" onClick={()=>{setMode("reset");setMessage("");}}>Forgot password?</button>}
+     </div>
+    )}
+    {message&&<p className="message">{message}</p>}
+    <small className="security-note">Secure authentication powered by Supabase.</small>
+   </div>
+  </section>
+  <footer><a className="brand" href="#">♞ CHESS LEGENDS</a><span>PLAY. COMPETE. RISE.</span><span>© 2026 CHESS LEGENDS</span></footer>
  </main>;
 }
