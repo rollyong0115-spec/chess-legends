@@ -215,14 +215,13 @@ export default function PracticePage() {
         return;
       }
       const movingPiece = position.get(candidate.from as Square);
-      const capturedPiece = position.get(candidate.to as Square);
       const played = position.move({ from: candidate.from, to: candidate.to, promotion: candidate.promotion ?? "q" });
       const pieceNames: Record<string, string> = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
       let explanation = "This is a useful candidate because it improves your position. Look at the squares it controls and whether it can be safely captured.";
-      if (played.isCheckmate()) explanation = "This move delivers checkmate. The opposing king has no legal escape.";
-      else if (played.isCheck()) explanation = "This move gives check. Your opponent must deal with the attack on their king.";
+      if (position.isCheckmate()) explanation = "This move delivers checkmate. The opposing king has no legal escape.";
+      else if (position.isCheck()) explanation = "This move gives check. Your opponent must deal with the attack on their king.";
       else if (played.isCapture()) explanation = "This move captures an opposing piece. Before playing it, make sure your moving piece will not be lost to a reply.";
-      else if (played.isKingsideCastle() || played.isQueensideCastle()) explanation = "Castling moves your king to safety and brings your rook toward the center.";
+      else if (played.flags.includes("k") || played.flags.includes("q")) explanation = "Castling moves your king to safety and brings your rook toward the center.";
       else if (movingPiece?.type === "p" && ["d4", "e4", "d5", "e5"].includes(played.to)) explanation = "This pawn move fights for the center. Central squares help your pieces reach more of the board.";
       else if (movingPiece) explanation = "Consider moving your " + (pieceNames[movingPiece.type] || "piece") + " to " + played.to + ". This candidate improves its activity; check that the destination is safe.";
       setCoachHint({ san: played.san, explanation, from: played.from as Square, to: played.to as Square });
