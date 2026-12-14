@@ -4,64 +4,50 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Chess, type Square } from "chess.js";
 import { Chessboard, type PieceDropHandlerArgs } from "react-chessboard";
+import { supabase } from "@/lib/supabase";
 
 type Side = "w" | "b";
 type Difficulty = "beginner" | "club" | "advanced";
+type Experience = "complete_beginner" | "beginner" | "intermediate" | "advanced";
+type TimeControl = "untimed" | "1+0" | "3+0" | "3+2" | "5+0" | "10+0" | "15+10";
 
-const VALUES: Record<string, number> = {
-  p: 100,
-  n: 320,
-  b: 335,
-  r: 500,
-  q: 900,
-  k: 20000,
+const EXPERIENCE_OPTIONS: { value: Experience; label: string; detail: string }[] = [
+  { value: "complete_beginner", label: "Complete beginner", detail: "I've never played chess before." },
+  { value: "beginner", label: "Beginner", detail: "I know the pieces, but I'm still learning." },
+  { value: "intermediate", label: "Intermediate", detail: "I know the rules and some tactics." },
+  { value: "advanced", label: "Advanced", detail: "I'm comfortable with strategy and analysis." },
+];
+const CLOCKS: Record<TimeControl, { minutes: number; increment: number; label: string }> = {
+  untimed: { minutes: 0, increment: 0, label: "Untimed — learn at your pace" },
+  "1+0": { minutes: 1, increment: 0, label: "Bullet · 1 min" },
+  "3+0": { minutes: 3, increment: 0, label: "Blitz · 3 min" },
+  "3+2": { minutes: 3, increment: 2, label: "Blitz · 3 min + 2 sec" },
+  "5+0": { minutes: 5, increment: 0, label: "Blitz · 5 min" },
+  "10+0": { minutes: 10, increment: 0, label: "Rapid · 10 min" },
+  "15+10": { minutes: 15, increment: 10, label: "Rapid · 15 min + 10 sec" },
 };
+const VALUES: Record<string, number> = { p: 100, n: 320, b: 335, r: 500, q: 900, k: 20000 };
 
 function evaluate(game: Chess, aiSide: Side): number {
   if (game.isCheckmate()) return game.turn() === aiSide ? -100000 : 100000;
   if (game.isGameOver()) return 0;
-
   let score = 0;
-  for (const row of game.board()) {
-    for (const piece of row) {
-      if (!piece) continue;
-      const material = VALUES[piece.type] ?? 0;
-      const sign = piece.color === aiSide ? 1 : -1;
-      score += material * sign;
-    }
+  for (const row of game.board()) for (const piece of row) {
+    if (piece) score += (VALUES[piece.type] ?? 0) * (piece.color === aiSide ? 1 : -1);
   }
   return score;
 }
 
-function minimax(
-  game: Chess,
-  depth: number,
-  alpha: number,
-  beta: number,
-  aiSide: Side,
-): number {
+function minimax(game: Chess, depth: number, alpha: number, beta: number, aiSide: Side): number {
   if (depth <= 0 || game.isGameOver()) return evaluate(game, aiSide);
-
   const maximizing = game.turn() === aiSide;
   let best = maximizing ? -Infinity : Infinity;
-  const moves = game.moves({ verbose: true });
-
-  for (const candidate of moves) {
-    game.move({
-      from: candidate.from,
-      to: candidate.to,
-      promotion: candidate.promotion ?? "q",
-    });
+  for (const candidate of game.moves({ verbose: true })) {
+    game.move({ from: candidate.from, to: candidate.to, promotion: candidate.promotion ?? "q" });
     const score = minimax(game, depth - 1, alpha, beta, aiSide);
     game.undo();
-
-    if (maximizing) {
-      best = Math.max(best, score);
-      alpha = Math.max(alpha, best);
-    } else {
-      best = Math.min(best, score);
-      beta = Math.min(beta, best);
-    }
+    if (maximizing) { best = Math.max(best, score); alpha = Math.max(alpha, best); }
+    else { best = Math.min(best, score); beta = Math.min(beta, best); }
     if (beta <= alpha) break;
   }
   return best;
@@ -71,30 +57,24 @@ function chooseComputerMove(fen: string, aiSide: Side, difficulty: Difficulty) {
   const game = new Chess(fen);
   const moves = game.moves({ verbose: true });
   if (!moves.length) return null;
-
-  if (difficulty === "beginner") {
-    return moves[Math.floor(Math.random() * moves.length)] ?? null;
-  }
-
+  if (difficulty === "beginner") return moves[Math.floor(Math.random() * moves.length)] ?? null;
   const depth = difficulty === "club" ? 2 : 3;
   let bestMove = moves[0];
   let bestScore = -Infinity;
-
   for (const candidate of moves) {
-    game.move({
-      from: candidate.from,
-      to: candidate.to,
-      promotion: candidate.promotion ?? "q",
-    });
+    game.move({ from: candidate.from, to: candidate.to, promotion: candidate.promotion ?? "q" });
     const score = minimax(game, depth - 1, -Infinity, Infinity, aiSide);
     game.undo();
-
-    if (score > bestScore) {
-      bestScore = score;
-      bestMove = candidate;
-    }
+    if (score > bestScore) { bestScore = score; bestMove = candidate; }
   }
   return bestMove;
+}
+
+function formatClock(milliseconds: number) {
+  const seconds = Math.ceil(milliseconds / 1000);
+  const minutesPart = Math.floor(seconds / 60);
+  const secondsPart = seconds % 60;
+  return minutesPart + ":" + String(secondsPart).padStart(2, "0");
 }
 
 export default function PracticePage() {
@@ -105,22 +85,89 @@ export default function PracticePage() {
   const [aiEnabled, setAiEnabled] = useState(true);
   const [humanSide, setHumanSide] = useState<Side>("w");
   const [difficulty, setDifficulty] = useState<Difficulty>("beginner");
+  const [experience, setExperience] = useState<Experience>("complete_beginner");
+  const [profileUserId, setProfileUserId] = useState<string | null>(null);
+  const [experienceMessage, setExperienceMessage] = useState("");
+  const [timeControl, setTimeControl] = useState<TimeControl>("untimed");
+  const [whiteMs, setWhiteMs] = useState(0);
+  const [blackMs, setBlackMs] = useState(0);
+  const [flaggedSide, setFlaggedSide] = useState<Side | null>(null);
   const [notice, setNotice] = useState("Your first game is ready. Drag a white piece to make your move.");
   const [thinking, setThinking] = useState(false);
 
   const turn = game.current.turn();
-  const finished = game.current.isGameOver();
+  const finished = game.current.isGameOver() || flaggedSide !== null;
   const aiSide: Side = humanSide === "w" ? "b" : "w";
   const orientation = aiEnabled ? (humanSide === "w" ? "white" : "black") : "white";
-  const status = finished
-    ? game.current.isCheckmate()
-      ? `Checkmate — ${turn === "w" ? "Black" : "White"} wins.`
-      : game.current.isStalemate()
-        ? "Draw — stalemate."
-        : "Draw — the game is over."
-    : thinking
-      ? "Chess Legends AI is thinking…"
-      : `${turn === "w" ? "White" : "Black"} to move${game.current.isCheck() ? " · Check" : ""}`;
+  const incrementMs = CLOCKS[timeControl].increment * 1000;
+  const status = flaggedSide
+    ? (flaggedSide === "w" ? "White" : "Black") + " ran out of time — " + (flaggedSide === "w" ? "Black" : "White") + " wins."
+    : game.current.isGameOver()
+      ? game.current.isCheckmate()
+        ? "Checkmate — " + (turn === "w" ? "Black" : "White") + " wins."
+        : game.current.isStalemate() ? "Draw — stalemate." : "Draw — the game is over."
+      : thinking ? "Chess Legends AI is thinking…"
+      : (turn === "w" ? "White" : "Black") + " to move" + (game.current.isCheck() ? " · Check" : "");
+
+  useEffect(() => {
+    let alive = true;
+    async function loadExperience() {
+      if (!supabase) return;
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!alive || !user) return;
+      setProfileUserId(user.id);
+      const { data, error } = await supabase.from("profiles").select("experience_level").eq("id", user.id).maybeSingle();
+      if (alive && !error && data?.experience_level && EXPERIENCE_OPTIONS.some((option) => option.value === data.experience_level)) {
+        setExperience(data.experience_level as Experience);
+      }
+    }
+    void loadExperience();
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    if (timeControl === "untimed" || finished || thinking) return;
+    const timer = window.setInterval(() => {
+      if (turn === "w") setWhiteMs((value) => Math.max(0, value - 1000));
+      else setBlackMs((value) => Math.max(0, value - 1000));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [turn, timeControl, finished, thinking]);
+
+  useEffect(() => {
+    if (timeControl !== "untimed" && whiteMs === 0 && blackMs >= 0 && !finished) setFlaggedSide("w");
+  }, [whiteMs, timeControl, finished, blackMs]);
+
+  useEffect(() => {
+    if (timeControl !== "untimed" && blackMs === 0 && whiteMs >= 0 && !finished) setFlaggedSide("b");
+  }, [blackMs, timeControl, finished, whiteMs]);
+
+  useEffect(() => {
+    if (!aiEnabled || finished || turn === humanSide) return;
+    setThinking(true);
+    setNotice("Chess Legends AI is thinking…");
+    const timer = window.setTimeout(() => {
+      const move = chooseComputerMove(game.current.fen(), aiSide, difficulty);
+      if (move) {
+        const mover = game.current.turn();
+        const played = game.current.move({ from: move.from, to: move.to, promotion: move.promotion ?? "q" });
+        if (timeControl !== "untimed" && incrementMs) {
+          if (mover === "w") setWhiteMs((value) => value + incrementMs);
+          else setBlackMs((value) => value + incrementMs);
+        }
+        syncGame("AI played " + played.san + ". Your turn!");
+      }
+      setThinking(false);
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [fen, aiEnabled, humanSide, aiSide, difficulty, finished, turn, timeControl, incrementMs]);
+
+  function resetClocks(control: TimeControl = timeControl) {
+    const initial = CLOCKS[control].minutes * 60 * 1000;
+    setWhiteMs(initial);
+    setBlackMs(initial);
+    setFlaggedSide(null);
+  }
 
   function syncGame(message?: string) {
     const current = game.current;
@@ -133,16 +180,15 @@ export default function PracticePage() {
   }
 
   function onPieceDrop({ sourceSquare, targetSquare }: PieceDropHandlerArgs) {
-    if (!targetSquare || finished || thinking) return false;
-    if (aiEnabled && game.current.turn() !== humanSide) return false;
-
+    if (!targetSquare || finished || thinking || (aiEnabled && game.current.turn() !== humanSide)) return false;
+    const mover = game.current.turn();
     try {
-      const move = game.current.move({
-        from: sourceSquare,
-        to: targetSquare,
-        promotion: "q",
-      });
-      syncGame(`${move.san} — ${move.isCapture() ? "capture." : "move played."}`);
+      const move = game.current.move({ from: sourceSquare, to: targetSquare, promotion: "q" });
+      if (timeControl !== "untimed" && incrementMs) {
+        if (mover === "w") setWhiteMs((value) => value + incrementMs);
+        else setBlackMs((value) => value + incrementMs);
+      }
+      syncGame(move.san + " — " + (move.isCapture() ? "capture." : "move played."));
       return true;
     } catch {
       setNotice("That move is not legal. Try another square.");
@@ -150,33 +196,13 @@ export default function PracticePage() {
     }
   }
 
-  useEffect(() => {
-    if (!aiEnabled || finished || turn === humanSide) return;
-
-    setThinking(true);
-    setNotice("Chess Legends AI is thinking…");
-    const timer = window.setTimeout(() => {
-      const move = chooseComputerMove(game.current.fen(), aiSide, difficulty);
-      if (move) {
-        const played = game.current.move({
-          from: move.from,
-          to: move.to,
-          promotion: move.promotion ?? "q",
-        });
-        syncGame(`AI played ${played.san}. Your turn!`);
-      }
-      setThinking(false);
-    }, 450);
-
-    return () => window.clearTimeout(timer);
-  }, [fen, aiEnabled, humanSide, aiSide, difficulty, finished, turn]);
-
   function restart() {
     game.current.reset();
     setHistory([]);
     setLastMove(null);
     setThinking(false);
     setFen(game.current.fen());
+    resetClocks();
     setNotice(aiEnabled && humanSide === "b" ? "New game. The AI moves first." : "New game started. Make your first move.");
   }
 
@@ -185,7 +211,8 @@ export default function PracticePage() {
     game.current.undo();
     if (aiEnabled && game.current.history().length) game.current.undo();
     setThinking(false);
-    syncGame("Last turn taken back. Try a different move.");
+    resetClocks();
+    syncGame("Last turn taken back. The clock has been reset for a fair retry.");
   }
 
   function changeMode(enabled: boolean) {
@@ -195,6 +222,7 @@ export default function PracticePage() {
     setLastMove(null);
     setThinking(false);
     setFen(game.current.fen());
+    resetClocks();
     setNotice(enabled ? "Playing against Chess Legends AI. White moves first." : "Two-player mode. Play both sides.");
   }
 
@@ -205,7 +233,31 @@ export default function PracticePage() {
     setLastMove(null);
     setThinking(false);
     setFen(game.current.fen());
+    resetClocks();
     setNotice(side === "w" ? "You are White. Make the first move." : "You are Black. The AI will move first.");
+  }
+
+  function changeTimeControl(control: TimeControl) {
+    setTimeControl(control);
+    game.current.reset();
+    setHistory([]);
+    setLastMove(null);
+    setThinking(false);
+    setFen(game.current.fen());
+    resetClocks(control);
+    setNotice(control === "untimed" ? "Untimed practice — take all the time you need." : "New timed game: " + CLOCKS[control].label + ".");
+  }
+
+  async function changeExperience(value: Experience) {
+    setExperience(value);
+    setExperienceMessage("Your training path is updated.");
+    if (typeof window !== "undefined") window.localStorage.setItem("chess-legends-experience", value);
+    if (!supabase || !profileUserId) {
+      setExperienceMessage("Saved on this device. Sign in to sync your level to your account.");
+      return;
+    }
+    const { error } = await supabase.from("profiles").update({ experience_level: value }).eq("id", profileUserId);
+    setExperienceMessage(error ? "Saved on this device, but account sync failed: " + error.message : "Your experience level is saved to your account.");
   }
 
   const squareStyles: Record<string, React.CSSProperties> = {};
@@ -222,13 +274,7 @@ export default function PracticePage() {
     showNotation: true,
     showAnimations: true,
     animationDurationInMs: 160,
-    boardStyle: {
-      borderRadius: "3px",
-      border: "5px solid #302719",
-      boxShadow: "0 18px 55px rgba(0,0,0,.48)",
-      overflow: "hidden" as const,
-      width: "100%",
-    },
+    boardStyle: { borderRadius: "3px", border: "5px solid #302719", boxShadow: "0 18px 55px rgba(0,0,0,.48)", overflow: "hidden" as const, width: "100%" },
     lightSquareStyle: { backgroundColor: "#eadcc4" },
     darkSquareStyle: { backgroundColor: "#9b7656" },
     squareStyles,
@@ -239,10 +285,7 @@ export default function PracticePage() {
     <main className="chess-practice">
       <nav className="nav">
         <Link className="brand" href="/">♞ CHESS LEGENDS</Link>
-        <div className="nav-links">
-          <Link className="nav-link" href="/learn">LEARN</Link>
-          <Link className="nav-link" href="/dashboard">DASHBOARD</Link>
-        </div>
+        <div className="nav-links"><Link className="nav-link" href="/learn">LEARN</Link><Link className="nav-link" href="/dashboard">DASHBOARD</Link></div>
       </nav>
 
       <header className="practice-hero">
@@ -254,37 +297,60 @@ export default function PracticePage() {
       <section className="practice-layout">
         <div className="practice-board-wrap">
           <div className="practice-mode-panel">
+            <div className="section-kicker">YOUR CHESS EXPERIENCE</div>
+            <h2 className="practice-setup-title">WHERE ARE YOU <em>STARTING?</em></h2>
+            <p className="practice-setup-copy">We'll shape your training around your experience. You can change this any time.</p>
+            <div className="practice-settings">
+              <label>YOUR LEVEL
+                <select value={experience} onChange={(event) => void changeExperience(event.target.value as Experience)}>
+                  {EXPERIENCE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                </select>
+              </label>
+              <div className="practice-experience-detail">{EXPERIENCE_OPTIONS.find((option) => option.value === experience)?.detail}</div>
+            </div>
+            <p className="practice-save-note" aria-live="polite">{experienceMessage || (profileUserId ? "Your level can sync with your player profile." : "Sign in to sync your level across devices.")}</p>
+          </div>
+
+          <div className="practice-mode-panel">
             <div className="section-kicker">CHOOSE YOUR GAME</div>
             <div className="practice-mode-buttons">
               <button className={aiEnabled ? "active" : ""} onClick={() => changeMode(true)}>PLAY VS AI</button>
               <button className={!aiEnabled ? "active" : ""} onClick={() => changeMode(false)}>TWO PLAYERS</button>
             </div>
-            {aiEnabled && (
-              <div className="practice-settings">
+            <div className="practice-settings">
+              {aiEnabled && <>
                 <label>YOUR SIDE
                   <select value={humanSide} onChange={(event) => changeSide(event.target.value as Side)}>
-                    <option value="w">White — move first</option>
-                    <option value="b">Black — AI moves first</option>
+                    <option value="w">White — move first</option><option value="b">Black — AI moves first</option>
                   </select>
                 </label>
                 <label>AI LEVEL
                   <select value={difficulty} onChange={(event) => setDifficulty(event.target.value as Difficulty)}>
-                    <option value="beginner">Beginner</option>
-                    <option value="club">Club</option>
-                    <option value="advanced">Advanced</option>
+                    <option value="beginner">Beginner</option><option value="club">Club</option><option value="advanced">Advanced</option>
                   </select>
                 </label>
-              </div>
-            )}
+              </>}
+              <label>TIME CONTROL
+                <select value={timeControl} onChange={(event) => changeTimeControl(event.target.value as TimeControl)}>
+                  {(Object.keys(CLOCKS) as TimeControl[]).map((key) => <option key={key} value={key}>{CLOCKS[key].label}</option>)}
+                </select>
+              </label>
+            </div>
           </div>
 
-          <div className="practice-status">
-            <span className={turn === "w" ? "turn-dot white-dot" : "turn-dot black-dot"} />
-            {status}
-          </div>
-          <div className="practice-modern-board">
-            <Chessboard options={chessboardOptions} />
-          </div>
+          {timeControl !== "untimed" && (
+            <div className="practice-clocks" aria-live="off">
+              <div className={"practice-clock" + (turn === "b" && !finished ? " clock-active" : "")}>
+                <span>BLACK {aiEnabled && humanSide === "w" ? "· COMPUTER" : ""}</span><strong>{formatClock(blackMs)}</strong>
+              </div>
+              <div className={"practice-clock" + (turn === "w" && !finished ? " clock-active" : "")}>
+                <span>WHITE {aiEnabled && humanSide === "b" ? "· YOU" : aiEnabled ? "· YOU" : ""}</span><strong>{formatClock(whiteMs)}</strong>
+              </div>
+            </div>
+          )}
+
+          <div className="practice-status"><span className={turn === "w" ? "turn-dot white-dot" : "turn-dot black-dot"} />{status}</div>
+          <div className="practice-modern-board"><Chessboard options={chessboardOptions} /></div>
           <div className="practice-board-controls">
             <button onClick={undo} disabled={!history.length || thinking}>UNDO TURN</button>
             <button onClick={restart}>NEW GAME</button>
@@ -292,9 +358,8 @@ export default function PracticePage() {
           <p className="practice-notice" aria-live="polite">{notice}</p>
           {finished && (
             <div className="practice-result">
-              <strong>{game.current.isCheckmate() ? "CHECKMATE" : "GAME COMPLETE"}</strong>
-              <span>{status}</span>
-              <button onClick={restart}>PLAY AGAIN</button>
+              <strong>{flaggedSide ? "TIME EXPIRED" : game.current.isCheckmate() ? "CHECKMATE" : "GAME COMPLETE"}</strong>
+              <span>{status}</span><button onClick={restart}>PLAY AGAIN</button>
             </div>
           )}
         </div>
@@ -304,26 +369,17 @@ export default function PracticePage() {
             <div className="section-kicker">YOUR TRAINING PARTNER</div>
             <h2>PLAY. LEARN. <em>IMPROVE.</em></h2>
             <p className="practice-tip">Beginner is a gentle random-move opponent. Club and Advanced use a built-in search that looks ahead and values material. This first AI runs locally in your browser.</p>
-            <p className="practice-tip">This is an early practice AI, not Stockfish. We&apos;ll add the stronger Stockfish engine after its GPL-3.0 distribution requirements are properly handled.</p>
+            <p className="practice-tip">This is an early practice AI, not Stockfish. We'll add the stronger Stockfish engine after its GPL-3.0 distribution requirements are properly handled.</p>
+            <p className="practice-tip">Selected path: <strong>{EXPERIENCE_OPTIONS.find((option) => option.value === experience)?.label}</strong>.</p>
           </div>
           <div className="practice-panel">
-            <div className="section-kicker">MOVE HISTORY</div>
-            <h2>THE <em>GAME SO FAR.</em></h2>
-            <div className="move-history">
-              {history.length ? history.map((move, index) => (
-                <span key={index}>{index % 2 === 0 ? Math.floor(index / 2) + 1 + ". " : ""}{move}</span>
-              )) : <p>No moves yet. Your first move is waiting.</p>}
-            </div>
+            <div className="section-kicker">MOVE HISTORY</div><h2>THE <em>GAME SO FAR.</em></h2>
+            <div className="move-history">{history.length ? history.map((move, index) => <span key={index}>{index % 2 === 0 ? Math.floor(index / 2) + 1 + ". " : ""}{move}</span>) : <p>No moves yet. Your first move is waiting.</p>}</div>
           </div>
           <Link href="/learn" className="practice-learn-link">NEW TO CHESS? START WITH THE BEGINNER ACADEMY ↗</Link>
         </aside>
       </section>
-
-      <footer>
-        <Link className="brand" href="/">♞ CHESS LEGENDS</Link>
-        <span>PLAY. COMPETE. RISE.</span>
-        <span>© 2026 CHESS LEGENDS</span>
-      </footer>
+      <footer><Link className="brand" href="/">♞ CHESS LEGENDS</Link><span>PLAY. COMPETE. RISE.</span><span>© 2026 CHESS LEGENDS</span></footer>
     </main>
   );
 }
