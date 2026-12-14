@@ -10,6 +10,7 @@ type Side = "w" | "b";
 type Difficulty = "beginner" | "club" | "advanced";
 type Experience = "complete_beginner" | "beginner" | "intermediate" | "advanced";
 type TimeControl = "untimed" | "1+0" | "3+0" | "3+2" | "5+0" | "10+0" | "15+10";
+type CoachHint = { san: string; explanation: string; from: Square; to: Square };
 
 const EXPERIENCE_OPTIONS: { value: Experience; label: string; detail: string }[] = [
   { value: "complete_beginner", label: "Complete beginner", detail: "I've never played chess before." },
@@ -94,6 +95,8 @@ export default function PracticePage() {
   const [flaggedSide, setFlaggedSide] = useState<Side | null>(null);
   const [notice, setNotice] = useState("Your first game is ready. Drag a white piece to make your move.");
   const [thinking, setThinking] = useState(false);
+  const [coachHint, setCoachHint] = useState<CoachHint | null>(null);
+  const [coachLoading, setCoachLoading] = useState(false);
 
   const turn = game.current.turn();
   const finished = game.current.isGameOver() || flaggedSide !== null;
@@ -172,6 +175,7 @@ export default function PracticePage() {
   }
 
   function syncGame(message?: string) {
+    setCoachHint(null);
     const current = game.current;
     setFen(current.fen());
     setHistory(current.history());
@@ -196,6 +200,34 @@ export default function PracticePage() {
       setNotice("That move is not legal. Try another square.");
       return false;
     }
+  }
+
+  function requestCoachHint() {
+    if (finished || thinking || (aiEnabled && turn !== humanSide)) return;
+    setCoachLoading(true);
+    setCoachHint(null);
+    window.setTimeout(() => {
+      const position = new Chess(fen);
+      const candidate = chooseComputerMove(fen, turn, "club");
+      if (!candidate) {
+        setCoachHint({ san: "No legal move", explanation: "There are no legal moves in this position. Check whether the game has ended.", from: "a1", to: "a1" });
+        setCoachLoading(false);
+        return;
+      }
+      const movingPiece = position.get(candidate.from as Square);
+      const capturedPiece = position.get(candidate.to as Square);
+      const played = position.move({ from: candidate.from, to: candidate.to, promotion: candidate.promotion ?? "q" });
+      const pieceNames: Record<string, string> = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
+      let explanation = "This is a useful candidate because it improves your position. Look at the squares it controls and whether it can be safely captured.";
+      if (played.isCheckmate()) explanation = "This move delivers checkmate. The opposing king has no legal escape.";
+      else if (played.isCheck()) explanation = "This move gives check. Your opponent must deal with the attack on their king.";
+      else if (played.isCapture()) explanation = "This move captures an opposing piece. Before playing it, make sure your moving piece will not be lost to a reply.";
+      else if (played.isKingsideCastle() || played.isQueensideCastle()) explanation = "Castling moves your king to safety and brings your rook toward the center.";
+      else if (movingPiece?.type === "p" && ["d4", "e4", "d5", "e5"].includes(played.to)) explanation = "This pawn move fights for the center. Central squares help your pieces reach more of the board.";
+      else if (movingPiece) explanation = "Consider moving your " + (pieceNames[movingPiece.type] || "piece") + " to " + played.to + ". This candidate improves its activity; check that the destination is safe.";
+      setCoachHint({ san: played.san, explanation, from: played.from as Square, to: played.to as Square });
+      setCoachLoading(false);
+    }, 30);
   }
 
   function restart() {
@@ -358,6 +390,12 @@ export default function PracticePage() {
             <button onClick={restart}>NEW GAME</button>
           </div>
           <p className="practice-notice" aria-live="polite">{notice}</p>
+          <section className="practice-coach" aria-live="polite">
+            <div className="practice-coach-heading"><div><div className="section-kicker">CHESS LEGENDS COACH</div><h3>NEED A <em>HINT?</em></h3></div><span aria-hidden="true">♟</span></div>
+            <p>Get a legal move suggestion and a simple explanation. Use it to learn—not just to copy.</p>
+            <button type="button" onClick={requestCoachHint} disabled={finished || thinking || coachLoading || (aiEnabled && turn !== humanSide)}>{coachLoading ? "THINKING…" : "SHOW ME A HINT"}</button>
+            {coachHint && <div className="practice-coach-answer"><strong>{coachHint.san}</strong><span>{coachHint.explanation}</span><small>Hint powered by the local Chess Legends practice engine. It is a learning suggestion, not a guaranteed best move.</small></div>}
+          </section>
           {finished && (
             <div className="practice-result">
               <strong>{flaggedSide ? "TIME EXPIRED" : game.current.isCheckmate() ? "CHECKMATE" : "GAME COMPLETE"}</strong>
