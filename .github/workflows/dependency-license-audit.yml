@@ -2,6 +2,10 @@ name: Dependency license audit
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'package.json'
+      - '.github/workflows/dependency-license-audit.yml'
 
 permissions:
   contents: write
