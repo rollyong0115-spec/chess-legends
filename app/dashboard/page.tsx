@@ -139,7 +139,8 @@ export default function PlayerDashboard() {
         <div className="dashboard-actions">
           <Link href="/players" className="dashboard-action"><span className="action-symbol">♟</span><strong>Find Players</strong><small>Discover rivals and community members.</small><b>EXPLORE PLAYERS ↗</b></Link>
           <Link href="/#account" className="dashboard-action"><span className="action-symbol">✦</span><strong>My Profile</strong><small>Update your identity and player details.</small><b>MANAGE PROFILE ↗</b></Link>
-          <Link href="/learn" className="dashboard-action"><span className="action-symbol">♜</span><strong>Chess Academy</strong><small>Learn the rules, pieces and beginner strategy.</small><b>START LEARNING ↗</b></Link>
+          <Link href="/academy" className="dashboard-action"><span className="action-symbol">✦</span><strong>Guided Academy</strong><small>Follow lessons, missions and earn learning XP.</small><b>CONTINUE JOURNEY ↗</b></Link>
+          <Link href="/learn" className="dashboard-action"><span className="action-symbol">♜</span><strong>Piece Guide</strong><small>Review how every chess piece moves.</small><b>LEARN THE PIECES ↗</b></Link>
           <Link href="/practice" className="dashboard-action"><span className="action-symbol">♞</span><strong>Practice Board</strong><small>Play legal moves and get comfortable with chess.</small><b>OPEN BOARD ↗</b></Link>
         </div>
       </section>
