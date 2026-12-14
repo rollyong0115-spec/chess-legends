@@ -4,6 +4,10 @@
 
 | Package | Declared license | Repository |
 | --- | --- | --- |
+| @dnd-kit/accessibility@3.1.1 | MIT | https://github.com/clauderic/dnd-kit |
+| @dnd-kit/core@6.3.1 | MIT | https://github.com/clauderic/dnd-kit |
+| @dnd-kit/modifiers@9.0.0 | MIT | https://github.com/clauderic/dnd-kit |
+| @dnd-kit/utilities@3.2.2 | MIT | https://github.com/clauderic/dnd-kit |
 | @emnapi/runtime@1.11.3 | MIT | https://github.com/toyobayashi/emnapi |
 | @eslint-community/eslint-utils@4.10.1 | MIT | https://github.com/eslint-community/eslint-utils |
 | @eslint-community/regexpp@4.12.4 | MIT | https://github.com/eslint-community/regexpp |
@@ -263,6 +267,7 @@
 | prop-types@15.8.1 | MIT | https://github.com/facebook/prop-types |
 | punycode@2.3.1 | MIT | https://github.com/mathiasbynens/punycode.js |
 | queue-microtask@1.2.3 | MIT | https://github.com/feross/queue-microtask |
+| react-chessboard@5.12.4 | MIT | https://github.com/Clariity/react-chessboard |
 | react-dom@19.3.1 | MIT | https://github.com/react/react |
 | react-is@16.13.1 | MIT | https://github.com/facebook/react |
 | react@19.3.1 | MIT | https://github.com/react/react |
