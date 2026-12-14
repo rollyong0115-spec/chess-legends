@@ -8,7 +8,6 @@ const glyph: Record<string,string> = {
   wk:"♔", wq:"♕", wr:"♖", wb:"♗", wn:"♘", wp:"♙",
   bk:"♚", bq:"♛", br:"♜", bb:"♝", bn:"♞", bp:"♟︎"
 };
-const pieceCodes: Record<string,string> = { king:"k", queen:"q", rook:"r", bishop:"b", knight:"n", pawn:"p" };
 const files = "abcdefgh";
 
 export default function PracticePage() {
@@ -95,7 +94,7 @@ export default function PracticePage() {
               const isTarget=targets.includes(square);
               const isLast=lastMove?.from===square||lastMove?.to===square;
               return <button key={square} type="button" aria-label={square+(piece?" "+(piece.color==="w"?"white ":"black ")+piece.type:" empty")} className={"practice-square "+(isLight?"light":"dark")+(selected===square?" selected":"")+(isLast?" last-move":"")+(isTarget?" legal-target":"")} onClick={()=>choose(square)}>
-                {piece?<span className={piece.color==="w"?"piece-white":"piece-black"}>{glyph[piece.color+pieceCodes[piece.type]]}</span>:null}
+                {piece?<span className={piece.color==="w"?"piece-white":"piece-black"}>{glyph[piece.color+piece.type]}</span>:null}
                 {c===cols[0]&&<small className="rank-label">{8-r}</small>}
                 {r===rows[7]&&<small className="file-label">{files[c]}</small>}
               </button>;
