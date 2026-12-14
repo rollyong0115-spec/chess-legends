@@ -112,7 +112,7 @@ export default function PlayerDashboard() {
     <main className="dashboard-shell">
       <nav className="nav dashboard-nav">
         <Link className="brand" href="/">♞ CHESS LEGENDS</Link>
-        <div className="nav-links"><Link className="nav-link" href="/players">PLAYERS</Link><Link className="nav-link" href="/admin">ADMIN</Link><button className="dashboard-signout" onClick={signOut}>SIGN OUT</button></div>
+        <div className="nav-links"><Link className="nav-link" href="/players">PLAYERS</Link><Link className="nav-link" href="/friends">FRIENDS</Link><Link className="nav-link" href="/admin">ADMIN</Link><button className="dashboard-signout" onClick={signOut}>SIGN OUT</button></div>
       </nav>
       <section className="dashboard-hero">
         <div className="dashboard-greeting">
