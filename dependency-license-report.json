@@ -1965,11 +1965,11 @@
     "path": "/home/runner/work/chess-legends/chess-legends/node_modules/possible-typed-array-names",
     "licenseFile": "/home/runner/work/chess-legends/chess-legends/node_modules/possible-typed-array-names/LICENSE"
   },
-  "postcss@8.4.31": {
+  "postcss@8.5.35": {
     "licenses": "MIT",
     "repository": "https://github.com/postcss/postcss",
     "publisher": "Andrey Sitnik",
-    "email": "andrey@sitnik.ru",
+    "email": "andrey@sitnik.es",
     "path": "/home/runner/work/chess-legends/chess-legends/node_modules/postcss",
     "licenseFile": "/home/runner/work/chess-legends/chess-legends/node_modules/postcss/LICENSE"
   },

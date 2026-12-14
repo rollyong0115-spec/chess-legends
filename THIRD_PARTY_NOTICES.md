@@ -262,7 +262,7 @@
 | picomatch@2.3.2 | MIT | https://github.com/micromatch/picomatch |
 | picomatch@4.0.7 | MIT | https://github.com/micromatch/picomatch |
 | possible-typed-array-names@1.1.0 | MIT | https://github.com/ljharb/possible-typed-array-names |
-| postcss@8.4.31 | MIT | https://github.com/postcss/postcss |
+| postcss@8.5.35 | MIT | https://github.com/postcss/postcss |
 | prelude-ls@1.2.1 | MIT | https://github.com/gkz/prelude-ls |
 | prop-types@15.8.1 | MIT | https://github.com/facebook/prop-types |
 | punycode@2.3.1 | MIT | https://github.com/mathiasbynens/punycode.js |
