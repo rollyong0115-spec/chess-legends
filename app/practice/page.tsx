@@ -319,7 +319,7 @@ export default function PracticePage() {
     <main className="chess-practice">
       <nav className="nav">
         <Link className="brand" href="/">♞ CHESS LEGENDS</Link>
-        <div className="nav-links"><Link className="nav-link" href="/learn">LEARN</Link><Link className="nav-link" href="/dashboard">DASHBOARD</Link></div>
+        <div className="nav-links"><Link className="nav-link" href="/academy">ACADEMY</Link><Link className="nav-link" href="/learn">PIECE GUIDE</Link><Link className="nav-link" href="/dashboard">DASHBOARD</Link></div>
       </nav>
 
       <header className="practice-hero">
