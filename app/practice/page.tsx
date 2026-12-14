@@ -304,7 +304,7 @@ export default function PracticePage() {
             <div className="section-kicker">YOUR TRAINING PARTNER</div>
             <h2>PLAY. LEARN. <em>IMPROVE.</em></h2>
             <p className="practice-tip">Beginner is a gentle random-move opponent. Club and Advanced use a built-in search that looks ahead and values material. This first AI runs locally in your browser.</p>
-            <p className="practice-tip">This is an early practice AI, not Stockfish. We'll add the stronger Stockfish engine after its GPL-3.0 distribution requirements are properly handled.</p>
+            <p className="practice-tip">This is an early practice AI, not Stockfish. We&apos;ll add the stronger Stockfish engine after its GPL-3.0 distribution requirements are properly handled.</p>
           </div>
           <div className="practice-panel">
             <div className="section-kicker">MOVE HISTORY</div>
