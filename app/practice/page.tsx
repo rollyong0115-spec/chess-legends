@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { Chess, type Square } from "chess.js";
 
@@ -20,7 +20,7 @@ export default function PracticePage() {
   const [lastMove,setLastMove] = useState<{from:Square;to:Square}|null>(null);
   const [orientation,setOrientation] = useState<"white"|"black">("white");
 
-  const board = useMemo(() => game.current.board(),[fen]);
+  
   const turn = game.current.turn();
   const finished = game.current.isGameOver();
   const status = finished
@@ -89,12 +89,12 @@ export default function PracticePage() {
           <div className="practice-board" role="group" aria-label="Interactive chessboard">
             {rows.map((r)=>cols.map((c)=>{
               const square=(files[c]+(8-r)) as Square;
-              const piece=board[r][c];
+              const piece=game.current.get(square);
               const isLight=(r+c)%2===0;
               const isTarget=targets.includes(square);
               const isLast=lastMove?.from===square||lastMove?.to===square;
               return <button key={square} type="button" aria-label={square+(piece?" "+(piece.color==="w"?"white ":"black ")+piece.type:" empty")} className={"practice-square "+(isLight?"light":"dark")+(selected===square?" selected":"")+(isLast?" last-move":"")+(isTarget?" legal-target":"")} onClick={()=>choose(square)}>
-                {piece?<span className={piece.color==="w"?"piece-white":"piece-black"}>{glyph[piece.color+piece.type]}</span>:null}
+                {piece?<span className={piece.color==="w"?"piece-white":"piece-black"} aria-hidden="true">{glyph[piece.color+piece.type] ?? (piece.type==="k"?(piece.color==="w"?"♔":"♚"):piece.type==="q"?(piece.color==="w"?"♕":"♛"):piece.type==="r"?(piece.color==="w"?"♖":"♜"):piece.type==="b"?(piece.color==="w"?"♗":"♝"):piece.type==="n"?(piece.color==="w"?"♘":"♞"):(piece.color==="w"?"♙":"♟"))}</span>:null}
                 {c===cols[0]&&<small className="rank-label">{8-r}</small>}
                 {r===rows[7]&&<small className="file-label">{files[c]}</small>}
               </button>;
