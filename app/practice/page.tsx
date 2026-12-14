@@ -73,14 +73,7 @@ function chooseComputerMove(fen: string, aiSide: Side, difficulty: Difficulty) {
   if (!moves.length) return null;
 
   if (difficulty === "beginner") {
-    const safeMoves = moves.filter((candidate) => {
-      game.move({ from: candidate.from, to: candidate.to, promotion: candidate.promotion ?? "q" });
-      const safe = !game.isCheckmate();
-      game.undo();
-      return safe;
-    });
-    const pool = safeMoves.length ? safeMoves : moves;
-    return pool[Math.floor(Math.random() * pool.length)] ?? null;
+    return moves[Math.floor(Math.random() * moves.length)] ?? null;
   }
 
   const depth = difficulty === "club" ? 2 : 3;
