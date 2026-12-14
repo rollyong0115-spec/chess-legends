@@ -110,6 +110,8 @@ export default function PracticePage() {
       : (turn === "w" ? "White" : "Black") + " to move" + (game.current.isCheck() ? " · Check" : "");
 
   useEffect(() => {
+    const localLevel = window.localStorage.getItem("chess-legends-experience");
+    if (localLevel && EXPERIENCE_OPTIONS.some((option) => option.value === localLevel)) setExperience(localLevel as Experience);
     let alive = true;
     async function loadExperience() {
       if (!supabase) return;
@@ -299,7 +301,7 @@ export default function PracticePage() {
           <div className="practice-mode-panel">
             <div className="section-kicker">YOUR CHESS EXPERIENCE</div>
             <h2 className="practice-setup-title">WHERE ARE YOU <em>STARTING?</em></h2>
-            <p className="practice-setup-copy">We'll shape your training around your experience. You can change this any time.</p>
+            <p className="practice-setup-copy">We&apos;ll shape your training around your experience. You can change this any time.</p>
             <div className="practice-settings">
               <label>YOUR LEVEL
                 <select value={experience} onChange={(event) => void changeExperience(event.target.value as Experience)}>
@@ -369,7 +371,7 @@ export default function PracticePage() {
             <div className="section-kicker">YOUR TRAINING PARTNER</div>
             <h2>PLAY. LEARN. <em>IMPROVE.</em></h2>
             <p className="practice-tip">Beginner is a gentle random-move opponent. Club and Advanced use a built-in search that looks ahead and values material. This first AI runs locally in your browser.</p>
-            <p className="practice-tip">This is an early practice AI, not Stockfish. We'll add the stronger Stockfish engine after its GPL-3.0 distribution requirements are properly handled.</p>
+            <p className="practice-tip">This is an early practice AI, not Stockfish. We&apos;ll add the stronger Stockfish engine after its GPL-3.0 distribution requirements are properly handled.</p>
             <p className="practice-tip">Selected path: <strong>{EXPERIENCE_OPTIONS.find((option) => option.value === experience)?.label}</strong>.</p>
           </div>
           <div className="practice-panel">
