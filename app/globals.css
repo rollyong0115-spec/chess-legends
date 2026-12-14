@@ -225,3 +225,22 @@ a.dashboard-action:hover{border-color:var(--gold);transform:translateY(-3px)}
  .practice-modern-board{width:100%;max-width:100%}
  .practice-modern-board>div{max-width:100%!important}
 }
+
+
+/* Player experience setup and chess clocks */
+.practice-setup-title{font:clamp(22px,3vw,30px) 'Playfair Display';margin:10px 0 6px;color:#f4f1e9}
+.practice-setup-title em{color:var(--gold)}
+.practice-setup-copy{font-size:12px;line-height:1.7;color:var(--muted);margin:0}
+.practice-experience-detail{align-self:end;padding:12px 13px;background:#0b0e12;border:1px solid var(--line);color:#c5c3bd;font-size:12px;line-height:1.5;min-height:43px}
+.practice-save-note{margin:10px 0 0;color:#c9b477;font-size:10px;line-height:1.5}
+.practice-clocks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
+.practice-clock{display:grid;gap:6px;padding:13px 16px;background:#101318;border:1px solid var(--line);color:#aaa}
+.practice-clock span{font-size:9px;letter-spacing:1.5px;font-weight:700}
+.practice-clock strong{font:clamp(25px,5vw,34px) 'DM Sans';font-variant-numeric:tabular-nums;color:#f2eee5}
+.practice-clock.clock-active{border-color:var(--gold);box-shadow:inset 0 0 0 1px #d7b56d33;background:linear-gradient(120deg,#211d15,#11151a)}
+.practice-clock.clock-active strong{color:var(--gold)}
+@media(max-width:600px){
+ .practice-setup-title{font-size:24px}
+ .practice-clocks{gap:7px}
+ .practice-clock{padding:11px}
+}
