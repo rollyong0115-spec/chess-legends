@@ -126,3 +126,63 @@ a.dashboard-action:hover{border-color:var(--gold);transform:translateY(-3px)}
 .friends-empty h1{font-size:clamp(42px,6vw,66px)}
 .friends-empty p{color:var(--muted);font-size:13px;margin-bottom:25px}
 @media(max-width:760px){.friends-hero{padding:60px 7% 35px}.friends-content{padding:0 7% 60px}.friends-columns{grid-template-columns:1fr}.friends-panel{padding:20px}.friends-counts{gap:18px}.friend-row{gap:8px}.friend-button,.friend-quiet{padding:9px 10px;font-size:8px}.friend-identity{gap:9px}.friend-identity strong{font-size:14px}}
+
+/* Phase 3 — Chess Legends Academy and legal practice board */
+.learn-shell,.chess-practice{min-height:100vh;background:var(--bg)}
+.learn-hero,.practice-hero{padding:88px 10% 62px;background:radial-gradient(ellipse at 78% 25%,#302719 0%,#15191e 48%,#090b0e 80%)}
+.learn-hero h1,.practice-hero h1{font-size:clamp(48px,7vw,82px);margin:22px 0}
+.learn-hero p,.practice-hero p{max-width:610px;color:var(--muted);font-size:14px;line-height:1.9;margin-bottom:28px}
+.learn-content{padding:70px 10% 90px}
+.learn-content>h2{font-size:clamp(35px,5vw,55px);margin:15px 0 35px}
+.piece-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.piece-card{padding:25px;background:var(--panel);border:1px solid var(--line);min-height:210px}
+.piece-card>span{font-size:38px;color:var(--gold)}
+.piece-card h3{font:22px 'Playfair Display';margin:12px 0}
+.piece-card p,.piece-card small{font-size:12px;line-height:1.7;color:#c9cbd0}
+.piece-card small{display:block;color:var(--muted);margin-top:12px}
+.learn-basics{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:60px}
+.learn-basics article{padding:28px;background:var(--panel);border:1px solid var(--line)}
+.learn-basics h2{font-size:25px;margin:15px 0}
+.learn-basics p,.learn-basics li{font-size:12px;line-height:1.9;color:var(--muted)}
+.learn-basics ul{padding-left:19px}
+.learn-cta{margin-top:55px;padding:38px;background:linear-gradient(120deg,#211d15,#11151a);border:1px solid #51432a}
+.learn-cta h2{font-size:36px;margin:0 0 12px}
+.learn-cta p{font-size:12px;color:var(--muted);margin-bottom:25px}
+.practice-hero{padding-bottom:40px}
+.practice-layout{padding:45px 8% 85px;display:grid;grid-template-columns:minmax(280px,620px) minmax(260px,1fr);gap:35px;align-items:start;max-width:1300px;margin:auto}
+.practice-board-wrap{min-width:0}
+.practice-status{display:flex;align-items:center;gap:10px;color:#f4f1e9;font:18px 'Playfair Display';margin-bottom:14px;min-height:28px}
+.turn-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.white-dot{background:#f6f1e6;border:1px solid #777}
+.black-dot{background:#242424;border:1px solid #aaa}
+.practice-board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border:5px solid #302719;box-shadow:0 15px 50px #0008;touch-action:manipulation}
+.practice-square{position:relative;border:0;padding:0;display:grid;place-items:center;min-width:0;aspect-ratio:1;cursor:pointer}
+.practice-square.light{background:#eadcc4}
+.practice-square.dark{background:#9b7656}
+.practice-square.selected{box-shadow:inset 0 0 0 5px #e5bd58}
+.practice-square.last-move{background-image:linear-gradient(#d9bb4d66,#d9bb4d66)}
+.practice-square.legal-target:after{content:"";position:absolute;width:23%;height:23%;border-radius:50%;background:#257044b8}
+.practice-square.legal-target:has(.piece-white):after,.practice-square.legal-target:has(.piece-black):after{width:88%;height:88%;background:transparent;border:5px solid #257044b8}
+.practice-square .piece-white,.practice-square .piece-black{font-family:"Segoe UI Symbol","DejaVu Sans",serif;font-size:clamp(25px,5.6vw,61px);line-height:1;z-index:1;user-select:none}
+.practice-square .piece-white{color:#fffdf4;text-shadow:1px 2px 2px #282828,-1px -1px 1px #282828}
+.practice-square .piece-black{color:#171717;text-shadow:0 1px 1px #f4ead8}
+.rank-label,.file-label{position:absolute;font:10px 'DM Sans';color:#171717;z-index:2}
+.rank-label{top:3px;left:4px}
+.file-label{bottom:2px;right:4px}
+.practice-board-controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.practice-board-controls button{padding:11px 14px;background:transparent;border:1px solid var(--line);color:#eee;font:9px 'DM Sans';letter-spacing:1px;cursor:pointer}
+.practice-board-controls button:hover{border-color:var(--gold);color:var(--gold)}
+.practice-board-controls button:disabled{opacity:.35;cursor:not-allowed}
+.practice-notice{min-height:38px;color:var(--gold);font-size:12px;line-height:1.6}
+.practice-side{display:grid;gap:17px}
+.practice-panel{padding:25px;background:var(--panel);border:1px solid var(--line)}
+.practice-panel h2{font-size:27px;margin:12px 0 18px}
+.practice-panel ol{padding-left:20px}
+.practice-panel li,.practice-tip{font-size:12px;line-height:1.9;color:var(--muted)}
+.practice-tip{padding:13px;background:#090b0e;border-left:2px solid var(--gold)}
+.move-history{display:flex;flex-wrap:wrap;gap:9px;max-height:180px;overflow:auto}
+.move-history span{padding:7px 9px;background:#090b0e;border:1px solid var(--line);font-size:11px;color:#e8e3d8}
+.move-history p{font-size:12px;color:var(--muted)}
+.practice-learn-link{font-size:10px;letter-spacing:1px;color:var(--gold);line-height:1.8}
+@media(max-width:850px){.practice-layout{grid-template-columns:1fr;max-width:680px}.practice-side{grid-template-columns:1fr 1fr}.practice-learn-link{grid-column:1/-1}}
+@media(max-width:600px){.learn-hero,.practice-hero{padding:60px 7% 38px}.learn-content{padding:55px 7% 65px}.piece-grid{grid-template-columns:repeat(2,1fr);gap:9px}.piece-card{padding:17px;min-height:220px}.piece-card h3{font-size:18px}.learn-basics{grid-template-columns:1fr;margin-top:35px}.practice-layout{padding:28px 4% 55px;gap:20px}.practice-side{grid-template-columns:1fr}.practice-panel{padding:20px}.practice-board{border-width:3px}.practice-square .piece-white,.practice-square .piece-black{font-size:clamp(23px,9vw,48px)}}
