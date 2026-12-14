@@ -2,6 +2,7 @@
 import { useEffect,useState,type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import Link from "next/link";
 
 type Game = {id:string;status:string;result:string|null;started_at:string|null;completed_at:string|null;time_control:string|null;white_player_id:string;black_player_id:string};
 type Counts = {active:number;playing:number;watching:number;total_online:number};
@@ -105,7 +106,7 @@ export default function Home(){
  }
  async function logout(){if(supabase){await supabase.from("player_presence").delete().eq("user_id",user?.id);await supabase.auth.signOut();}}
  return <main>
-  <nav className="nav"><a className="brand" href="#">♞ CHESS LEGENDS</a><div className="nav-links"><a className="nav-link" href="/dashboard">DASHBOARD</a><a className="nav-link" href="/players">PLAYER DIRECTORY</a><a className="nav-link" href="#account">PLAYER ACCOUNT</a></div></nav>
+  <nav className="nav"><a className="brand" href="#">♞ CHESS LEGENDS</a><div className="nav-links"><Link className="nav-link" href="/dashboard">DASHBOARD</Link><Link className="nav-link" href="/players">PLAYER DIRECTORY</Link><a className="nav-link" href="#account">PLAYER ACCOUNT</a></div></nav>
   <section className="hero"><div className="eyebrow">✦ THE NEXT MOVE IS YOURS</div><h1>PLAY WITH <em>PURPOSE.</em><br/>RISE TO LEGEND.</h1><p className="intro">Your arena for brilliant moves, fierce rivalries, and legendary communities. First, create your player identity.</p><div className="hero-actions"><a className="primary" href="#account">Enter the arena ↗</a></div><div className="stats"><div><strong>01</strong><span>CREATE YOUR IDENTITY</span></div><div><strong>02</strong><span>BUILD YOUR PROFILE</span></div><div><strong>03</strong><span>JOIN THE COMMUNITY</span></div></div></section>
   <section className="features"><div className="section-kicker">YOUR PLAYER IDENTITY</div><h2>YOUR ACCOUNT.<br/><em>YOUR LEGACY.</em></h2><div className="feature-grid"><article><b>♟</b><h3>Player Profile</h3><p>Choose a username and introduce yourself.</p></article><article><b>✦</b><h3>Your Progress</h3><p>Your future rating and achievements will live here.</p></article><article><b>⌘</b><h3>Account Control</h3><p>Securely sign in and manage your identity.</p></article></div></section>
   <section className="live-section"><div className="section-kicker">THE COMMUNITY RIGHT NOW</div><h2>THE ARENA IS <em>ALIVE.</em></h2><div className="live-grid"><article><strong>{counts.total_online}</strong><span>ONLINE NOW</span></article><article><strong>{counts.active}</strong><span>ACTIVE</span></article><article><strong>{counts.playing}</strong><span>PLAYING</span></article><article><strong>{counts.watching}</strong><span>WATCHING</span></article></div><p className="live-note">Live counts refresh automatically. Playing and watching counts will populate when game and spectator modes are enabled.</p></section>
