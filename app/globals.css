@@ -244,3 +244,71 @@ a.dashboard-action:hover{border-color:var(--gold);transform:translateY(-3px)}
  .practice-clocks{gap:7px}
  .practice-clock{padding:11px}
 }
+
+
+/* Phase 4 — Training Coach and guided Academy */
+.practice-coach{margin:18px 0 8px;padding:20px;background:linear-gradient(135deg,#201c14,#11151a);border:1px solid #695632}
+.practice-coach-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.practice-coach-heading h3{font:25px 'Playfair Display';margin:9px 0;color:#f4f1e9}
+.practice-coach-heading h3 em{color:var(--gold)}
+.practice-coach-heading>span{font-size:36px;color:var(--gold)}
+.practice-coach>p{font-size:12px;line-height:1.7;color:var(--muted)}
+.practice-coach>button,.practice-coach-answer+button{padding:12px 17px;background:var(--gold);border:1px solid var(--gold);color:#111;font:700 10px 'DM Sans';letter-spacing:1px;cursor:pointer}
+.practice-coach>button:disabled{opacity:.45;cursor:not-allowed}
+.practice-coach-answer{display:grid;gap:8px;margin-top:15px;padding:14px;background:#090b0e;border-left:2px solid var(--gold)}
+.practice-coach-answer strong{font:22px 'Playfair Display';color:var(--gold)}
+.practice-coach-answer span{font-size:12px;line-height:1.7;color:#e2e0da}
+.practice-coach-answer small{font-size:10px;line-height:1.5;color:var(--muted)}
+.academy-shell{min-height:100vh;background:var(--bg)}
+.academy-hero{padding:75px 10% 55px;background:radial-gradient(ellipse at 80% 20%,#302719 0%,#15191e 48%,#090b0e 80%)}
+.academy-hero h1{font-size:clamp(39px,6vw,70px);line-height:1.08;margin:22px 0}
+.academy-hero p{max-width:620px;color:var(--muted);font-size:14px;line-height:1.8}
+.academy-progress{max-width:650px;margin:35px 0 22px;padding:20px;background:#101318;border:1px solid var(--line)}
+.academy-progress>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:10px;letter-spacing:1px;color:var(--muted)}
+.academy-progress>div:first-child strong{color:#f4f1e9;letter-spacing:0}
+.academy-progress-track{height:7px;background:#292d32;margin:15px 0}
+.academy-progress-track i{display:block;height:100%;background:var(--gold);transition:width .25s}
+.academy-rewards{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.academy-rewards strong{font:22px 'Playfair Display';color:var(--gold)}
+.academy-rewards span{font-size:10px;color:var(--muted)}
+.academy-actions{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.academy-actions button,.academy-footer-actions button{padding:14px 16px;background:transparent;border:1px solid var(--line);color:#c9cbd0;font:700 9px 'DM Sans';letter-spacing:1px;cursor:pointer}
+.academy-content{max-width:1100px;margin:auto;padding:65px 8% 85px}
+.academy-section-heading{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:28px}
+.academy-section-heading h2{font-size:clamp(30px,4vw,45px);margin:12px 0 0}
+.academy-section-heading>span{font-size:9px;letter-spacing:1px;color:var(--gold)}
+.academy-lessons{display:grid;gap:13px}
+.academy-lesson{display:grid;grid-template-columns:58px minmax(0,1fr);gap:17px;padding:22px;background:var(--panel);border:1px solid var(--line)}
+.academy-lesson.is-complete{border-color:#76623a}
+.academy-lesson.is-locked{opacity:.55}
+.academy-lesson-number{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:50%;font:17px 'Playfair Display';color:var(--gold)}
+.academy-lesson-body{min-width:0}
+.academy-lesson-meta{display:flex;gap:13px;flex-wrap:wrap;font-size:9px;letter-spacing:1px;color:var(--muted)}
+.academy-lesson-meta b{color:var(--gold)}
+.academy-lesson h3{font:24px 'Playfair Display';margin:9px 0}
+.academy-lesson p{font-size:12px;line-height:1.7;color:var(--muted)}
+.academy-mission{display:grid;gap:7px;margin:14px 0;padding:13px;background:#090b0e;border-left:2px solid var(--gold)}
+.academy-mission strong{font-size:9px;letter-spacing:1.5px;color:var(--gold)}
+.academy-mission span{font-size:12px;line-height:1.6;color:#e0ded8}
+.academy-mission small{font-size:10px;line-height:1.6;color:var(--muted)}
+.academy-lesson-body>button{padding:11px 14px;background:var(--gold);border:1px solid var(--gold);color:#111;font:700 9px 'DM Sans';letter-spacing:1px;cursor:pointer}
+.academy-lesson-body>button:disabled{background:#252a30;border-color:#252a30;color:#c9b477;cursor:default}
+.academy-locked-note{font-size:10px;color:var(--muted)}
+.academy-graduate{margin-top:30px;padding:30px;background:linear-gradient(120deg,#211d15,#11151a);border:1px solid var(--gold)}
+.academy-graduate h2{font-size:32px}
+.academy-graduate p{font-size:12px;line-height:1.7;color:var(--muted)}
+.academy-footer-actions{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.academy-footer-actions span{font-size:11px;color:var(--muted)}
+@media(max-width:650px){
+ .academy-hero{padding:55px 7% 38px}
+ .academy-content{padding:45px 5% 60px}
+ .academy-lesson{grid-template-columns:36px minmax(0,1fr);gap:11px;padding:15px}
+ .academy-lesson-number{width:32px;height:32px;font-size:13px}
+ .academy-lesson h3{font-size:20px}
+ .academy-progress{padding:15px}
+ .academy-actions{align-items:stretch}
+ .academy-actions .primary,.academy-actions button{width:100%;text-align:center;justify-content:center}
+ .academy-section-heading{align-items:start;flex-direction:column}
+ .academy-footer-actions{align-items:start;flex-direction:column}
+ .practice-coach{padding:15px}
+}
