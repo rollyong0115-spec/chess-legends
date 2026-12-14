@@ -24,6 +24,9 @@ jobs:
         run: |
           npm install --package-lock-only --ignore-scripts
           npm ci
+      - name: Record dependency security audit
+        run: npm audit --json > npm-audit-report.json || true
+
       - name: Generate dependency license report
         run: npx --yes license-checker --json --out dependency-license-report.json
       - name: Create third-party notices inventory
@@ -53,10 +56,11 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add package-lock.json dependency-license-report.json THIRD_PARTY_NOTICES.md
+          git add package-lock.json dependency-license-report.json npm-audit-report.json THIRD_PARTY_NOTICES.md
           if git diff --cached --quiet; then
             echo 'No dependency metadata changes to commit.'
           else
             git commit -m 'Add dependency lockfile and license inventory'
+            git pull --rebase origin main
             git push
           fi
