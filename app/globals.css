@@ -186,3 +186,19 @@ a.dashboard-action:hover{border-color:var(--gold);transform:translateY(-3px)}
 .practice-learn-link{font-size:10px;letter-spacing:1px;color:var(--gold);line-height:1.8}
 @media(max-width:850px){.practice-layout{grid-template-columns:1fr;max-width:680px}.practice-side{grid-template-columns:1fr 1fr}.practice-learn-link{grid-column:1/-1}}
 @media(max-width:600px){.learn-hero,.practice-hero{padding:60px 7% 38px}.learn-content{padding:55px 7% 65px}.piece-grid{grid-template-columns:repeat(2,1fr);gap:9px}.piece-card{padding:17px;min-height:220px}.piece-card h3{font-size:18px}.learn-basics{grid-template-columns:1fr;margin-top:35px}.practice-layout{padding:28px 4% 55px;gap:20px}.practice-side{grid-template-columns:1fr}.practice-panel{padding:20px}.practice-board{border-width:3px}.practice-square .piece-white,.practice-square .piece-black{font-size:clamp(23px,9vw,48px)}}
+
+/* Mobile CTA sizing fix */
+.learn-cta .primary{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  width:min(100%,400px);
+  max-width:100%;
+  min-height:58px;
+  padding:16px 20px;
+  line-height:1.45;
+  text-align:center;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
