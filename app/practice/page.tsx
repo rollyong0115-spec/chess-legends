@@ -107,7 +107,7 @@ export default function PracticePage() {
   const [fullDownloadBusy, setFullDownloadBusy] = useState(false);
   const [fullDownloadProgress, setFullDownloadProgress] = useState(0);
   const [fullEngineMessage, setFullEngineMessage] = useState("");
-  const engineSettings = useRef({ timeControl, incrementMs });
+  const engineSettings = useRef({ timeControl, incrementMs: CLOCKS[timeControl].increment * 1000 });
 
   const turn = game.current.turn();
   const finished = game.current.isGameOver() || flaggedSide !== null;
