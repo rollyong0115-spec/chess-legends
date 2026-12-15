@@ -6,7 +6,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 
 type Clan = { id: string; name: string; tag: string; description: string | null; creator_id: string; created_at: string };
-type Membership = { clan_id: string; user_id: string; role: "leader" | "member" };
+type Membership = { clan_id: string; user_id: string; role: "leader" | "officer" | "member" };
 
 export default function ClansPage() {
   const [user, setUser] = useState<User | null>(null);
@@ -109,8 +109,8 @@ export default function ClansPage() {
             return <article className="clan-card" key={clan.id}>
               <div className="clan-emblem">♜</div><span className="clan-tag">[{clan.tag}]</span>
               <h3>{clan.name}</h3><p>{clan.description || "A Chess Legends community clan."}</p>
-              <div className="clan-card-meta"><span>{count} {count === 1 ? "PLAYER" : "PLAYERS"}</span><span>{mine?.role === "leader" ? "CLAN LEADER" : mine ? "MEMBER" : "OPEN"}</span></div>
-              {user && (mine ? mine.role === "member" ? <button className="secondary-button" disabled={busy} onClick={() => void leaveClan(clan.id)}>LEAVE CLAN</button> : <span className="clan-leader-note">You lead this clan</span> : <button className="submit" disabled={busy} onClick={() => void joinClan(clan.id)}>JOIN CLAN ↗</button>)}
+              <div className="clan-card-meta"><span>{count} {count === 1 ? "PLAYER" : "PLAYERS"}</span><span>{mine?.role === "leader" ? "CLAN LEADER" : mine?.role === "officer" ? "OFFICER" : mine ? "MEMBER" : "OPEN"}</span></div>
+              {user && (mine ? <div className="clan-card-actions"><Link className="primary" href={`/clans/${clan.id}/chat`}>OPEN CLAN CHAT ↗</Link>{mine.role === "leader" ? <span className="clan-leader-note">You lead this clan</span> : <button className="secondary-button" disabled={busy} onClick={() => void leaveClan(clan.id)}>LEAVE CLAN</button>}</div> : <button className="submit" disabled={busy} onClick={() => void joinClan(clan.id)}>JOIN CLAN ↗</button>)}
             </article>;
           })}
         </div>}
