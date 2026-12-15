@@ -132,7 +132,7 @@ export default function PracticePage() {
     stockfishReady.current = false;
     pendingEngineMove.current = null;
     const workerUrl = engineMode === "full"
-      ? "/stockfish/full-worker.js?base=" + encodeURIComponent(FULL_ENGINE_BASE_URL)
+      ? "/api/engine/full-worker"
       : "/stockfish/stockfish-19-lite-single.js";
     setEngineStatus(engineMode === "full" ? "Loading Full Stockfish 19…" : "Loading Stockfish Lite 19…");
     const worker = new Worker(workerUrl);
