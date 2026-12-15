@@ -154,6 +154,6 @@ export default function Home(){
     <small className="security-note">Secure authentication powered by Supabase.</small>
    </div>
   </section>
-  <footer><a className="brand" href="#">♞ CHESS LEGENDS</a><span>PLAY. COMPETE. RISE.</span><span>© 2026 CHESS LEGENDS</span></footer>
+  <footer><a className="brand" href="#">♞ CHESS LEGENDS</a><span><Link href="/clans">CLANS</Link> · <Link href="/donate">SUPPORT</Link> · <Link href="/feedback">FEEDBACK</Link></span><span>© 2026 CHESS LEGENDS</span></footer>
  </main>;
 }
