@@ -67,7 +67,7 @@ export default function FeedbackPage() {
           <button className="submit" type="submit" disabled={busy || success}>{busy ? "SENDING…" : success ? "SENT ✓" : "SEND FEEDBACK ↗"}</button>
           {notice && <p className={success ? "feedback-success" : "feedback-notice"} role="status">{notice}</p>}
         </form>
-        <p className="feedback-privacy">Please don't include passwords, payment details, or other sensitive personal information.</p>
+        <p className="feedback-privacy">Please avoid including passwords, payment details, or other sensitive personal information.</p>
         <Link className="feedback-back" href="/">← Back to Chess Legends</Link>
       </section>
       <footer><Link className="brand" href="/">♞ CHESS LEGENDS</Link><span>PLAY. COMPETE. RISE.</span><span>© 2026 CHESS LEGENDS</span></footer>
