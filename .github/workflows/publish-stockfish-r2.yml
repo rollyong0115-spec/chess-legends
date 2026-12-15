@@ -20,7 +20,7 @@ jobs:
           R2_PUBLIC_BASE_URL: ${{ secrets.R2_PUBLIC_BASE_URL }}
         run: |
           for key in R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET_NAME R2_PUBLIC_BASE_URL; do
-            if [ -z "\${!key}" ]; then echo "::error::Missing GitHub Actions secret: $key"; exit 1; fi
+            if [ -z "${!key}" ]; then echo "::error::Missing GitHub Actions secret: $key"; exit 1; fi
           done
 
       - uses: actions/checkout@v4
@@ -41,7 +41,7 @@ jobs:
           test -s /tmp/stockfish-package/package/bin/stockfish-19-single.wasm
           test -s /tmp/stockfish-package/package/Copying.txt
 
-      - name: Configure Cloudflare R2 CORS and upload immutable assets
+      - name: Upload immutable Stockfish assets
         shell: bash
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
