@@ -1,0 +1,118 @@
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
+import type { User } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabase";
+
+type Clan = { id: string; name: string; tag: string; description: string | null; creator_id: string; created_at: string };
+type Membership = { clan_id: string; user_id: string; role: "leader" | "member" };
+
+export default function ClansPage() {
+  const [user, setUser] = useState<User | null>(null);
+  const [clans, setClans] = useState<Clan[]>([]);
+  const [memberships, setMemberships] = useState<Membership[]>([]);
+  const [name, setName] = useState("");
+  const [tag, setTag] = useState("");
+  const [description, setDescription] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  async function load() {
+    if (!supabase) return;
+    const { data: auth } = await supabase.auth.getUser();
+    setUser(auth.user);
+    const [{ data: clanRows }, { data: memberRows }] = await Promise.all([
+      supabase.from("clans").select("id,name,tag,description,creator_id,created_at").order("created_at", { ascending: false }),
+      supabase.from("clan_members").select("clan_id,user_id,role"),
+    ]);
+    setClans((clanRows ?? []) as Clan[]);
+    setMemberships((memberRows ?? []) as Membership[]);
+  }
+
+  useEffect(() => { void load(); }, []);
+
+  async function createClan(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !user) return;
+    const cleanName = name.trim();
+    const cleanTag = tag.trim().toUpperCase();
+    if (cleanName.length < 3 || cleanName.length > 30 || !/^[A-Z0-9]{2,6}$/.test(cleanTag)) {
+      setNotice("Use a clan name of 3–30 characters and a tag of 2–6 letters or numbers.");
+      return;
+    }
+    setBusy(true);
+    setNotice("");
+    const { error } = await supabase.from("clans").insert({
+      name: cleanName,
+      tag: cleanTag,
+      description: description.trim() || null,
+      creator_id: user.id,
+    });
+    setBusy(false);
+    if (error) {
+      setNotice(error.code === "23505" ? "That clan name or tag is already taken." : error.message);
+      return;
+    }
+    setName(""); setTag(""); setDescription("");
+    setNotice("Your clan has been created. You are its leader. Creation is free!");
+    await load();
+  }
+
+  async function joinClan(clanId: string) {
+    if (!supabase || !user) return;
+    setBusy(true); setNotice("");
+    const { error } = await supabase.from("clan_members").insert({ clan_id: clanId, user_id: user.id, role: "member" });
+    setBusy(false);
+    if (error) setNotice(error.code === "23505" ? "You are already in this clan." : error.message);
+    else { setNotice("You joined the clan. Welcome aboard!"); await load(); }
+  }
+
+  async function leaveClan(clanId: string) {
+    if (!supabase || !user) return;
+    setBusy(true); setNotice("");
+    const { error } = await supabase.from("clan_members").delete().eq("clan_id", clanId).eq("user_id", user.id);
+    setBusy(false);
+    if (error) setNotice(error.message);
+    else { setNotice("You left the clan."); await load(); }
+  }
+
+  const myMemberships = memberships.filter((membership) => membership.user_id === user?.id);
+
+  return (
+    <main className="clans-page">
+      <nav className="nav"><Link className="brand" href="/">♞ CHESS LEGENDS</Link><div className="nav-links"><Link className="nav-link" href="/dashboard">DASHBOARD</Link><Link className="nav-link" href="/players">PLAYERS</Link></div></nav>
+      <section className="clans-wrap">
+        <div className="section-kicker">FIND YOUR PEOPLE</div>
+        <h1>YOUR CLAN.<br /><em>YOUR LEGACY.</em></h1>
+        <p className="clans-intro">Create a team, find fellow players, and build a name together. Creating and joining a clan is free for everyone.</p>
+        {!user ? <div className="admin-lock"><h2>PLAYER SIGN-IN REQUIRED</h2><p>Sign in to create a clan or join an existing one.</p><Link className="primary" href="/#account">Sign in ↗</Link></div> : <>
+          <form className="clan-create-panel" onSubmit={createClan}>
+            <div className="section-kicker">START A NEW TEAM · FREE</div>
+            <h2>CREATE A <em>CLAN.</em></h2>
+            <label>CLAN NAME<input value={name} onChange={(event) => setName(event.target.value)} minLength={3} maxLength={30} required placeholder="e.g. Knights of Manila" /></label>
+            <label>CLAN TAG<input value={tag} onChange={(event) => setTag(event.target.value.toUpperCase())} minLength={2} maxLength={6} required placeholder="e.g. KNGHT" /></label>
+            <label>DESCRIPTION (OPTIONAL)<textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={240} rows={3} placeholder="What is your clan about?" /></label>
+            <button className="submit" type="submit" disabled={busy}> {busy ? "PLEASE WAIT…" : "CREATE CLAN — FREE ↗"} </button>
+            <p className="clan-note">After creation, you may see an optional way to support Chess Legends. No donation is required to create or join a clan.</p>
+          </form>
+          {notice && <p className="feedback-success" role="status">{notice}</p>}
+        </>}
+        <div className="clan-list-heading"><div className="section-kicker">COMMUNITY TEAMS</div><h2>FIND YOUR <em>CLAN.</em></h2></div>
+        {clans.length === 0 ? <div className="admin-lock"><h2>THE FIRST CLAN STARTS HERE.</h2><p>No clans have been created yet. Be the first to build one.</p></div> : <div className="clan-grid">
+          {clans.map((clan) => {
+            const count = memberships.filter((membership) => membership.clan_id === clan.id).length;
+            const mine = myMemberships.find((membership) => membership.clan_id === clan.id);
+            return <article className="clan-card" key={clan.id}>
+              <div className="clan-emblem">♜</div><span className="clan-tag">[{clan.tag}]</span>
+              <h3>{clan.name}</h3><p>{clan.description || "A Chess Legends community clan."}</p>
+              <div className="clan-card-meta"><span>{count} {count === 1 ? "PLAYER" : "PLAYERS"}</span><span>{mine?.role === "leader" ? "CLAN LEADER" : mine ? "MEMBER" : "OPEN"}</span></div>
+              {user && (mine ? mine.role === "member" ? <button className="secondary-button" disabled={busy} onClick={() => void leaveClan(clan.id)}>LEAVE CLAN</button> : <span className="clan-leader-note">You lead this clan</span> : <button className="submit" disabled={busy} onClick={() => void joinClan(clan.id)}>JOIN CLAN ↗</button>)}
+            </article>;
+          })}
+        </div>}
+      </section>
+      <footer><Link className="brand" href="/">♞ CHESS LEGENDS</Link><span>PLAY. COMPETE. RISE.</span><span>© 2026 CHESS LEGENDS</span></footer>
+    </main>
+  );
+}
