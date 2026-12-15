@@ -195,7 +195,7 @@ export default function PracticePage() {
         pendingEngineMove.current = null;
       }
     };
-  }, [fen, aiEnabled, humanSide, difficulty, finished, turn]);
+  }, [fen, aiEnabled, humanSide, difficulty, finished, turn, engineStatus]);
 
   function resetClocks(control: TimeControl = timeControl) {
     const initial = CLOCKS[control].minutes * 60 * 1000;
