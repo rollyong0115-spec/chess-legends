@@ -17,6 +17,7 @@ export default function ClansPage() {
   const [description, setDescription] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [showSupport, setShowSupport] = useState(false);
 
   async function load() {
     if (!supabase) return;
@@ -56,6 +57,7 @@ export default function ClansPage() {
     }
     setName(""); setTag(""); setDescription("");
     setNotice("Your clan has been created. You are its leader. Creation is free!");
+    setShowSupport(true);
     await load();
   }
 
@@ -97,6 +99,7 @@ export default function ClansPage() {
             <p className="clan-note">After creation, you may see an optional way to support Chess Legends. No donation is required to create or join a clan.</p>
           </form>
           {notice && <p className="feedback-success" role="status">{notice}</p>}
+          {showSupport && <div className="clan-support-prompt"><div><strong>Enjoying your new clan?</strong><p>You can optionally help keep Chess Legends growing. No pressure — your clan is already yours.</p></div><div className="clan-support-actions"><Link className="primary" href="/donate">SUPPORT CHESS LEGENDS ↗</Link><button type="button" className="text-button" onClick={() => setShowSupport(false)}>Maybe later</button></div></div>}
         </>}
         <div className="clan-list-heading"><div className="section-kicker">COMMUNITY TEAMS</div><h2>FIND YOUR <em>CLAN.</em></h2></div>
         {clans.length === 0 ? <div className="admin-lock"><h2>THE FIRST CLAN STARTS HERE.</h2><p>No clans have been created yet. Be the first to build one.</p></div> : <div className="clan-grid">
