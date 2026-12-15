@@ -18,9 +18,8 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
           R2_PUBLIC_BASE_URL: ${{ secrets.R2_PUBLIC_BASE_URL }}
-          SITE_ORIGIN: ${{ secrets.SITE_ORIGIN }}
         run: |
-          for key in R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET_NAME R2_PUBLIC_BASE_URL SITE_ORIGIN; do
+          for key in R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET_NAME R2_PUBLIC_BASE_URL; do
             if [ -z "\${!key}" ]; then echo "::error::Missing GitHub Actions secret: $key"; exit 1; fi
           done
 
@@ -49,7 +48,6 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
-          SITE_ORIGIN: ${{ secrets.SITE_ORIGIN }}
         run: |
           python -m pip install --user awscli
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
@@ -58,19 +56,6 @@ jobs:
           export AWS_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY"
           export AWS_DEFAULT_REGION=auto
           ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
-
-          cat > /tmp/cors.json <<EOF
-          {
-            "CORSRules": [{
-              "AllowedOrigins": ["$SITE_ORIGIN"],
-              "AllowedMethods": ["GET", "HEAD"],
-              "AllowedHeaders": ["*"],
-              "ExposeHeaders": ["Content-Length", "Content-Type", "ETag"],
-              "MaxAgeSeconds": 86400
-            }]
-          }
-          EOF
-          aws s3api put-bucket-cors --bucket "$R2_BUCKET_NAME" --cors-configuration file:///tmp/cors.json --endpoint-url "$ENDPOINT"
 
           DEST="s3://$R2_BUCKET_NAME/stockfish/19.0.2"
           aws s3 cp /tmp/stockfish-package/package/bin/stockfish-19-single.js "$DEST/stockfish-19-single.js" --endpoint-url "$ENDPOINT" --content-type "text/javascript" --cache-control "public, max-age=31536000, immutable"
