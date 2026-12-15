@@ -142,6 +142,8 @@ export default function PlayerDashboard() {
           <Link href="/academy" className="dashboard-action"><span className="action-symbol">✦</span><strong>Guided Academy</strong><small>Follow lessons, missions and earn learning XP.</small><b>CONTINUE JOURNEY ↗</b></Link>
           <Link href="/learn" className="dashboard-action"><span className="action-symbol">♜</span><strong>Piece Guide</strong><small>Review how every chess piece moves.</small><b>LEARN THE PIECES ↗</b></Link>
           <Link href="/practice" className="dashboard-action"><span className="action-symbol">♞</span><strong>Practice Board</strong><small>Play legal moves and get comfortable with chess.</small><b>OPEN BOARD ↗</b></Link>
+          <Link href="/donate" className="dashboard-action"><span className="action-symbol">♡</span><strong>Buy Us a Coffee</strong><small>Support the free Chess Legends community. Every donation is optional.</small><b>SUPPORT THE PROJECT ↗</b></Link>
+          <Link href="/feedback" className="dashboard-action"><span className="action-symbol">✉</span><strong>Share Feedback</strong><small>Suggest a feature, report a bug, or help us improve.</small><b>SEND FEEDBACK ↗</b></Link>
         </div>
       </section>
 
@@ -165,7 +167,7 @@ export default function PlayerDashboard() {
         </aside>
       </section>
       {message && <p className="dashboard-message">{message}</p>}
-      <footer><Link className="brand" href="/">♞ CHESS LEGENDS</Link><span>PLAY. COMPETE. RISE.</span><span>© 2026 CHESS LEGENDS</span></footer>
+      <footer><Link className="brand" href="/">♞ CHESS LEGENDS</Link><span><Link href="/donate">SUPPORT US</Link> · <Link href="/feedback">FEEDBACK</Link></span><span>© 2026 CHESS LEGENDS</span></footer>
     </main>
   );
 }
