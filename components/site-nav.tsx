@@ -2,33 +2,36 @@ import Link from "next/link";
 
 const menus = [
   { label: "LEARN", items: [
-    ["Academy Lessons", "/academy", "♟"],
-    ["Play Coach", "/practice", "♞"],
-    ["Openings", "/academy", "📖"],
-    ["Endgames", "/academy", "♜"],
+    { label: "Academy Lessons", href: "/academy", icon: "♟" },
+    { label: "Play Coach", href: "/practice", icon: "♞" },
+    { label: "Openings", href: null, icon: "📖" },
+    { label: "Endgames", href: null, icon: "♜" },
   ]},
   { label: "ANALYZE", items: [
-    ["Practice Board & Engine", "/practice", "♟"],
-    ["Game History", "/dashboard", "⌁"],
-    ["Player Stats", "/dashboard", "▥"],
+    { label: "Practice Board & Engine", href: "/practice", icon: "♟" },
+    { label: "Game History", href: "/dashboard", icon: "⌁" },
+    { label: "Player Stats", href: "/dashboard", icon: "▥" },
+    { label: "Full Game Review", href: null, icon: "⌕" },
   ]},
   { label: "PUZZLES", items: [
-    ["Puzzle Training", "/practice", "🧩"],
-    ["Daily Puzzle", "/practice", "☀"],
-    ["Puzzle Rush", "/practice", "⚡"],
+    { label: "Daily Puzzle", href: null, icon: "🧩" },
+    { label: "Puzzle Rush", href: null, icon: "⚡" },
+    { label: "Puzzle Battle", href: null, icon: "♟" },
+    { label: "Custom Puzzles", href: null, icon: "📖" },
   ]},
   { label: "PLAY", items: [
-    ["Play Bots", "/practice", "🤖"],
-    ["Find Players", "/players", "♟"],
-    ["Friends", "/friends", "♧"],
-    ["Tournaments", "/clans", "🏆"],
+    { label: "Play Bots", href: "/practice", icon: "🤖" },
+    { label: "Play Online", href: null, icon: "♟" },
+    { label: "Friends", href: "/friends", icon: "♧" },
+    { label: "Tournaments", href: null, icon: "🏆" },
+    { label: "Variants", href: null, icon: "♜" },
   ]},
   { label: "COMMUNITY", items: [
-    ["Community Hub", "/community", "◉"],
-    ["Messages", "/messages", "✉"],
-    ["Clans", "/clans", "⚑"],
-    ["Leaderboards", "/dashboard", "▤"],
-    ["Feedback", "/feedback", "✦"],
+    { label: "Community Hub", href: "/community", icon: "◉" },
+    { label: "Messages", href: "/messages", icon: "✉" },
+    { label: "Clans", href: "/clans", icon: "⚑" },
+    { label: "Player Directory", href: "/players", icon: "♙" },
+    { label: "Feedback", href: "/feedback", icon: "✦" },
   ]},
 ];
 
@@ -41,8 +44,10 @@ export default function SiteNav() {
           <details className="site-menu" key={menu.label}>
             <summary>{menu.label}<span className="menu-chevron">⌄</span></summary>
             <div className="site-menu-panel">
-              {menu.items.map(([label, href, icon]) => (
-                <Link href={href} key={label}><span aria-hidden="true">{icon}</span>{label}</Link>
+              {menu.items.map((item) => item.href ? (
+                <Link href={item.href} key={item.label}><span aria-hidden="true">{item.icon}</span>{item.label}</Link>
+              ) : (
+                <span className="site-menu-soon" key={item.label}><span aria-hidden="true">{item.icon}</span>{item.label}<small>SOON</small></span>
               ))}
             </div>
           </details>
