@@ -337,3 +337,15 @@
 - Preserve required copyright and license notices in distributed builds.
 - Review copyleft licenses separately before bundling or distributing those packages.
 - Re-run this workflow whenever dependencies change.
+
+
+## Stockfish.js 19.0.2 (browser chess engine)
+
+- Package: `stockfish@19.0.2`
+- License: GNU General Public License version 3 (GPL-3.0)
+- Upstream repository: https://github.com/nmrugg/stockfish.js
+- Exact release/source: https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2
+- Browser build used: `stockfish-19-lite-single.js` and matching `.wasm` file.
+- The postinstall script copies the package's GPL license text into `public/licenses/stockfish-GPL-3.0.txt`.
+
+Before redistributing Chess Legends (including app-store builds), verify that the complete corresponding source for the exact engine build is made available and that all GPL-3.0 obligations are met. This notice is not legal advice and does not relicense the Chess Legends application code.
