@@ -185,9 +185,31 @@ export default function PracticePage() {
   }, [engineMode]);
 
   useEffect(() => {
-    if (window.localStorage.getItem("chess-legends-stockfish-full-v19.0.2") === "ready") {
-      setEngineMode("full");
+    if (!("serviceWorker" in navigator)) return;
+    void navigator.serviceWorker.register("/stockfish-cache-sw.js", { scope: "/" }).catch(() => {
+      setFullEngineMessage("Browser caching is unavailable. Full Engine can still be downloaded for this session.");
+    });
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    async function restoreFullEngine() {
+      try {
+        if (!("caches" in window)) return;
+        const cache = await caches.open("chess-legends-stockfish-v19.0.2");
+        const cachedFiles = await Promise.all(FULL_ENGINE_FILES.map((asset) => cache.match(asset)));
+        if (alive && cachedFiles.every((response) => response && response.ok)) {
+          setEngineMode("full");
+          setFullEngineMessage("Full Engine is saved in this browser's cache.");
+        } else {
+          window.localStorage.removeItem("chess-legends-stockfish-full-v19.0.2");
+        }
+      } catch {
+        window.localStorage.removeItem("chess-legends-stockfish-full-v19.0.2");
+      }
     }
+    void restoreFullEngine();
+    return () => { alive = false; };
   }, []);
 
   useEffect(() => {
@@ -245,34 +267,45 @@ export default function PracticePage() {
     if (fullDownloadBusy) return;
     setFullDownloadBusy(true);
     setFullDownloadProgress(0);
-    setFullEngineMessage("Downloading Stockfish 19 Full to your browser cache. Keep this page open until it finishes.");
+    setFullEngineMessage("Downloading Stockfish 19 Full and saving both files in this browser's cache. Keep this page open.");
     let loadedTotal = 0;
     try {
+      if (!("caches" in window)) throw new Error("This browser does not support persistent Cache Storage.");
+      const cache = await caches.open("chess-legends-stockfish-v19.0.2");
       for (const asset of FULL_ENGINE_FILES) {
-        const response = await fetch(asset, { cache: "force-cache" });
-        if (!response.ok) throw new Error(asset + " returned HTTP " + response.status);
-        if (!response.body) {
-          const data = await response.arrayBuffer();
-          loadedTotal += data.byteLength;
-        } else {
-          const reader = response.body.getReader();
-          while (true) {
-            const chunk = await reader.read();
-            if (chunk.done) break;
-            loadedTotal += chunk.value.byteLength;
-            setFullDownloadProgress(Math.min(99, Math.round(loadedTotal / FULL_ENGINE_DOWNLOAD_BYTES * 100)));
-          }
+        const response = await fetch(asset, { cache: "reload" });
+        if (!response.ok || response.type === "opaque") {
+          throw new Error(asset + " returned an unreadable response (HTTP " + response.status + ").");
         }
+        const expectedLength = Number(response.headers.get("content-length") || 0);
+        if (expectedLength && expectedLength < 1024) {
+          throw new Error(asset + " is unexpectedly small; refusing to cache an incomplete engine.");
+        }
+        await cache.put(asset, response.clone());
+        const cached = await cache.match(asset);
+        if (!cached) throw new Error("The browser could not verify the cached file " + asset + ".");
+        const cachedLength = Number(cached.headers.get("content-length") || 0);
+        if (expectedLength && cachedLength && expectedLength !== cachedLength) {
+          await cache.delete(asset);
+          throw new Error("The cached file size did not match the download for " + asset + ".");
+        }
+        loadedTotal += expectedLength || 1;
+        setFullDownloadProgress(Math.min(99, Math.round((FULL_ENGINE_FILES.indexOf(asset) + 1) / FULL_ENGINE_FILES.length * 100)));
       }
-      if (loadedTotal < FULL_ENGINE_DOWNLOAD_BYTES * 0.99) {
-        throw new Error("The engine download was incomplete. Please retry on a stable connection.");
+      const verified = await Promise.all(FULL_ENGINE_FILES.map((asset) => cache.match(asset)));
+      if (!verified.every((response) => response && response.ok)) {
+        throw new Error("One or more engine files could not be verified in browser storage.");
       }
-      setFullDownloadProgress(100);
       window.localStorage.setItem("chess-legends-stockfish-full-v19.0.2", "ready");
+      setFullDownloadProgress(100);
       setEngineMode("full");
-      setFullEngineMessage("Full engine is ready. Your browser will cache these versioned files when possible.");
+      setFullEngineMessage("Full Stockfish 19 is cached in this browser. It can be reused on later visits unless the browser clears site storage.");
     } catch (error) {
       window.localStorage.removeItem("chess-legends-stockfish-full-v19.0.2");
+      try {
+        const cache = await caches.open("chess-legends-stockfish-v19.0.2");
+        await Promise.all(FULL_ENGINE_FILES.map((asset) => cache.delete(asset)));
+      } catch { /* Cache cleanup is best-effort. */ }
       setFullEngineMessage("Download failed: " + (error instanceof Error ? error.message : "Check your connection and try again."));
     } finally {
       setFullDownloadBusy(false);
