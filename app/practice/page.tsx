@@ -231,7 +231,7 @@ export default function PracticePage() {
         instruction = instruction.replace("Black's or White's", colourNames[turn === "w" ? "b" : "w"] + "'s");
         explanation = "The x in chess notation means a capture. You take the opponent's piece on the destination square.";
       }
-      if (played.isPromotion()) {
+      if (played.flags.includes("p")) {
         instruction = "Move your pawn from " + played.from + " to " + played.to + " and promote it to a queen.";
         explanation = "Your pawn has reached the far end of the board and becomes a queen.";
       }
