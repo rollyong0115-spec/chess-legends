@@ -11,21 +11,32 @@ The full multi-threaded build needs cross-origin isolation headers (Cross-Origin
 1. Create an R2 bucket, for example chess-legends-engines.
 2. Enable public access using an R2 custom domain, for example https://engine.your-domain.example. Do not use the private S3 API endpoint as the public browser URL.
 3. Create an R2 API token scoped only to this bucket with Object Read & Write permissions. Keep the access key and secret private.
-4. In GitHub → Settings → Secrets and variables → Actions, add these repository secrets:
+4. In the R2 bucket settings, add a CORS policy allowing GET and HEAD from the production site origin. Example policy (replace the origin with the exact live site origin):
+   
+   [
+     {
+       "AllowedOrigins": ["https://chess-legends-eta.vercel.app"],
+       "AllowedMethods": ["GET", "HEAD"],
+       "AllowedHeaders": ["*"],
+       "ExposeHeaders": ["Content-Length", "Content-Type", "ETag"],
+       "MaxAgeSeconds": 86400
+     }
+   ]
+
+5. In GitHub → Settings → Secrets and variables → Actions, add these repository secrets:
    - R2_ACCOUNT_ID
    - R2_ACCESS_KEY_ID
    - R2_SECRET_ACCESS_KEY
    - R2_BUCKET_NAME
    - R2_PUBLIC_BASE_URL — the public custom-domain base, e.g. https://engine.your-domain.example
-   - SITE_ORIGIN — exact production origin, e.g. https://chess-legends-eta.vercel.app
-5. Run GitHub Actions → Publish Stockfish Full Engine to Cloudflare R2 → Run workflow.
+6. Run GitHub Actions → Publish Stockfish Full Engine to Cloudflare R2 → Run workflow.
 6. Confirm the following public objects load:
    - /stockfish/19.0.2/stockfish-19-single.js
    - /stockfish/19.0.2/stockfish-19-single.wasm
    - /stockfish/19.0.2/Copying.txt
    - /stockfish/19.0.2/stockfish.js-v19.0.2-source.tar.gz
 
-The workflow sets bucket CORS for GET/HEAD from SITE_ORIGIN, and uploads the engine with immutable one-year cache headers. The R2 custom domain must be active before the site can use the assets.
+The workflow uploads the engine with immutable one-year cache headers. Configure CORS in the R2 dashboard as shown above; the R2 custom domain must be active before the site can use the assets.
 
 ## Vercel configuration
 
