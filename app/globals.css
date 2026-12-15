@@ -434,3 +434,33 @@ a.dashboard-action:hover{border-color:var(--gold);transform:translateY(-3px)}
 @media(max-width:620px){.site-nav{gap:0 12px}.site-menu summary{font-size:9px}.site-nav-cta{font-size:8px}.community-hero{padding:60px 7% 45px}.community-grid{grid-template-columns:1fr;padding:40px 6% 60px}.messages-wrap{padding:50px 4% 65px}.messages-shell{grid-template-columns:1fr}.messages-friends{border-right:0;border-bottom:1px solid var(--line);max-height:230px;overflow:auto}.messages-history{min-height:300px;padding:15px}.messages-compose{padding:10px}.messages-compose button{padding:13px 12px}.messages-thread-head{padding:15px}.chat-bubble{max-width:88%}}
 
 .site-menu-soon{display:flex;align-items:center;gap:11px;padding:12px;color:#777d84;font-size:12px;cursor:default}.site-menu-soon>span{width:20px;text-align:center;font-size:16px;opacity:.7}.site-menu-soon small{margin-left:auto;color:#b69b62;font-size:8px;letter-spacing:1px}
+
+/* Private clan chat */
+.clan-chat-page{min-height:100vh;background:var(--bg)}
+.clan-chat-wrap{max-width:1250px;margin:auto;padding:65px 6% 85px}
+.clan-chat-wrap h1{font-size:clamp(42px,6vw,68px)}
+.clan-chat-intro{max-width:650px;color:var(--muted);font-size:13px;line-height:1.8}
+.clan-card-actions{display:grid;gap:10px;margin-top:12px}
+.clan-card-actions .primary{display:block;text-align:center;font-size:10px;padding:13px}
+.clan-chat-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;margin-top:30px;align-items:start}
+.clan-chat-panel,.clan-chat-side{background:var(--panel);border:1px solid var(--line);min-width:0}
+.clan-chat-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:19px 22px;border-bottom:1px solid var(--line)}
+.clan-chat-header strong{font:19px 'Playfair Display';color:var(--gold)}
+.clan-chat-header span{font-size:9px;letter-spacing:1px;color:var(--muted)}
+.clan-chat-history{min-height:440px;max-height:620px;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:22px}
+.clan-chat-sender{display:block;color:var(--gold);font-size:10px;margin-bottom:7px}
+.clan-chat-side{padding:20px}
+.clan-chat-side h2{font:18px 'Playfair Display';margin:0 0 16px}
+.clan-chat-side h2 span{float:right;color:var(--gold);font:12px 'DM Sans'}
+.clan-chat-member{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.clan-chat-member>div{display:grid;gap:5px;min-width:0}
+.clan-chat-member strong{font-size:11px}
+.clan-chat-member small{font-size:9px;color:var(--muted)}
+.clan-chat-member select{max-width:105px;padding:7px;background:#090b0e;color:#e9e4d8;border:1px solid var(--line);font-size:10px}
+.clan-chat-settings{margin-top:25px;padding-top:20px;border-top:1px solid var(--line)}
+.clan-chat-settings label{font-size:9px;letter-spacing:1px}
+.clan-chat-settings select{display:block;width:100%;margin-top:10px;padding:12px;background:#090b0e;border:1px solid #51432a;color:#f4f1e9;font:12px 'DM Sans'}
+.clan-chat-settings p,.clan-chat-settings>small,.clan-chat-access-note{color:var(--muted);font-size:10px;line-height:1.7}
+.clan-chat-access-note{margin-top:20px;padding-top:15px;border-top:1px solid var(--line)}
+@media(max-width:850px){.clan-chat-layout{grid-template-columns:1fr}.clan-chat-side{order:-1}}
+@media(max-width:620px){.clan-chat-wrap{padding:45px 4% 65px}.clan-chat-history{min-height:320px;padding:14px}.clan-chat-side{padding:15px}.clan-chat-header{padding:15px}}
