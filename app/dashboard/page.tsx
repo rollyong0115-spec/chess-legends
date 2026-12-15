@@ -138,6 +138,7 @@ export default function PlayerDashboard() {
         <div className="dashboard-section-heading"><div><div className="section-kicker">MAKE YOUR MOVE</div><h2>QUICK <em>ACTIONS.</em></h2></div></div>
         <div className="dashboard-actions">
           <Link href="/players" className="dashboard-action"><span className="action-symbol">♟</span><strong>Find Players</strong><small>Discover rivals and community members.</small><b>EXPLORE PLAYERS ↗</b></Link>
+          <Link href="/clans" className="dashboard-action"><span className="action-symbol">♜</span><strong>Clans</strong><small>Create a free clan or join a team of fellow players.</small><b>EXPLORE CLANS ↗</b></Link>
           <Link href="/#account" className="dashboard-action"><span className="action-symbol">✦</span><strong>My Profile</strong><small>Update your identity and player details.</small><b>MANAGE PROFILE ↗</b></Link>
           <Link href="/academy" className="dashboard-action"><span className="action-symbol">✦</span><strong>Guided Academy</strong><small>Follow lessons, missions and earn learning XP.</small><b>CONTINUE JOURNEY ↗</b></Link>
           <Link href="/learn" className="dashboard-action"><span className="action-symbol">♜</span><strong>Piece Guide</strong><small>Review how every chess piece moves.</small><b>LEARN THE PIECES ↗</b></Link>
