@@ -97,6 +97,10 @@ export default function PracticePage() {
   const [thinking, setThinking] = useState(false);
   const [coachHint, setCoachHint] = useState<CoachHint | null>(null);
   const [coachLoading, setCoachLoading] = useState(false);
+  const stockfishWorker = useRef<Worker | null>(null);
+  const stockfishReady = useRef(false);
+  const pendingEngineMove = useRef<{ fen: string; mover: Side } | null>(null);
+  const [engineStatus, setEngineStatus] = useState("Loading Stockfish engine…");
 
   const turn = game.current.turn();
   const finished = game.current.isGameOver() || flaggedSide !== null;
@@ -111,6 +115,36 @@ export default function PracticePage() {
         : game.current.isStalemate() ? "Draw — stalemate." : "Draw — the game is over."
       : thinking ? "Chess Legends AI is thinking…"
       : (turn === "w" ? "White" : "Black") + " to move" + (game.current.isCheck() ? " · Check" : "");
+
+  useEffect(() => {
+    let alive = true;
+    const worker = new Worker("/stockfish/stockfish-19-lite-single.js");
+    stockfishWorker.current = worker;
+    worker.onmessage = (event: MessageEvent<string>) => {
+      const line = String(event.data || "").trim();
+      if (line === "uciok") worker.postMessage("isready");
+      else if (line === "readyok") { stockfishReady.current = true; if (alive) setEngineStatus("Stockfish 19 · Ready"); }
+      else if (line.startsWith("bestmove ")) {
+        const request = pendingEngineMove.current;
+        pendingEngineMove.current = null;
+        if (!request || !alive) return;
+        const uci = line.split(/\s+/)[1];
+        if (!uci || uci === "(none)") { setThinking(false); return; }
+        try {
+          const move = game.current.move({ from: uci.slice(0, 2) as Square, to: uci.slice(2, 4) as Square, promotion: (uci[4] || "q") as "q" | "r" | "b" | "n" });
+          if (timeControl !== "untimed" && incrementMs) {
+            if (request.mover === "w") setWhiteMs((value) => value + incrementMs);
+            else setBlackMs((value) => value + incrementMs);
+          }
+          syncGame("Stockfish played " + move.san + ". Your turn!");
+        } catch { setNotice("Stockfish returned a move that could not be applied. Please start a new game."); }
+        setThinking(false);
+      }
+    };
+    worker.onerror = () => { stockfishReady.current = false; if (alive) setEngineStatus("Engine failed to load · check connection and refresh"); };
+    worker.postMessage("uci");
+    return () => { alive = false; stockfishReady.current = false; pendingEngineMove.current = null; worker.terminate(); if (stockfishWorker.current === worker) stockfishWorker.current = null; };
+  }, []);
 
   useEffect(() => {
     const localLevel = window.localStorage.getItem("chess-legends-experience");
@@ -148,24 +182,20 @@ export default function PracticePage() {
   }, [blackMs, timeControl, finished, whiteMs]);
 
   useEffect(() => {
-    if (!aiEnabled || finished || turn === humanSide) return;
+    if (!aiEnabled || finished || turn === humanSide || !stockfishReady.current || !stockfishWorker.current) return;
     setThinking(true);
-    setNotice("Chess Legends AI is thinking…");
-    const timer = window.setTimeout(() => {
-      const move = chooseComputerMove(game.current.fen(), aiSide, difficulty);
-      if (move) {
-        const mover = game.current.turn();
-        const played = game.current.move({ from: move.from, to: move.to, promotion: move.promotion ?? "q" });
-        if (timeControl !== "untimed" && incrementMs) {
-          if (mover === "w") setWhiteMs((value) => value + incrementMs);
-          else setBlackMs((value) => value + incrementMs);
-        }
-        syncGame("AI played " + played.san + ". Your turn!");
+    setNotice("Stockfish is calculating its move…");
+    const depth = difficulty === "beginner" ? 4 : difficulty === "club" ? 9 : 13;
+    pendingEngineMove.current = { fen, mover: turn };
+    stockfishWorker.current.postMessage("position fen " + fen);
+    stockfishWorker.current.postMessage("go depth " + depth);
+    return () => {
+      if (pendingEngineMove.current?.fen === fen) {
+        stockfishWorker.current?.postMessage("stop");
+        pendingEngineMove.current = null;
       }
-      setThinking(false);
-    }, 450);
-    return () => window.clearTimeout(timer);
-  }, [fen, aiEnabled, humanSide, aiSide, difficulty, finished, turn, timeControl, incrementMs]);
+    };
+  }, [fen, aiEnabled, humanSide, difficulty, finished, turn]);
 
   function resetClocks(control: TimeControl = timeControl) {
     const initial = CLOCKS[control].minutes * 60 * 1000;
@@ -421,8 +451,8 @@ export default function PracticePage() {
           <div className="practice-panel">
             <div className="section-kicker">YOUR TRAINING PARTNER</div>
             <h2>PLAY. LEARN. <em>IMPROVE.</em></h2>
-            <p className="practice-tip">Beginner is a gentle random-move opponent. Club and Advanced use a built-in search that looks ahead and values material. This first AI runs locally in your browser.</p>
-            <p className="practice-tip">This is an early practice AI, not Stockfish. We&apos;ll add the stronger Stockfish engine after its GPL-3.0 distribution requirements are properly handled.</p>
+            <p className="practice-tip">Stockfish 19 runs locally in your browser in a separate Web Worker. Beginner, Club and Advanced use different search depths.</p>
+            <p className="practice-tip">Engine status: {engineStatus}. The lite single-threaded engine keeps downloads small and avoids special browser security headers.</p>
             <p className="practice-tip">Selected path: <strong>{EXPERIENCE_OPTIONS.find((option) => option.value === experience)?.label}</strong>.</p>
           </div>
           <div className="practice-panel">
