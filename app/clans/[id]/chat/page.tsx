@@ -170,7 +170,7 @@ export default function ClanChatPage() {
                 <p>Only affects people who join after the setting is saved. Existing members keep their original access.</p>
                 {isLeader && <small>As leader, you can appoint or remove officers.</small>}
               </div>}
-              {historyStart && <p className="clan-chat-access-note">Your history access begins: {new Date(historyStart).toLocaleString()}</p>}
+              {historyStart && <p className="clan-chat-access-note">Your history access: {historyStart === "-infinity" ? "Full conversation history" : new Date(historyStart).toLocaleString()}</p>}
             </aside>
           </div>
           <p className="messages-safety">Keep your clan welcoming. Do not share passwords, OTPs, or private financial information in chat.</p>
