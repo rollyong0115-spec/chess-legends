@@ -28,7 +28,6 @@ const CLOCKS: Record<TimeControl, { minutes: number; increment: number; label: s
   "15+10": { minutes: 15, increment: 10, label: "Rapid · 15 min + 10 sec" },
 };
 const VALUES: Record<string, number> = { p: 100, n: 320, b: 335, r: 500, q: 900, k: 20000 };
-const FULL_ENGINE_DOWNLOAD_BYTES = 99_197_314;
 const FULL_ENGINE_FILES = ["/stockfish/stockfish-19-single.js", "/stockfish/stockfish-19-single.wasm"];
 
 function evaluate(game: Chess, aiSide: Side): number {
@@ -268,7 +267,6 @@ export default function PracticePage() {
     setFullDownloadBusy(true);
     setFullDownloadProgress(0);
     setFullEngineMessage("Downloading Stockfish 19 Full and saving both files in this browser's cache. Keep this page open.");
-    let loadedTotal = 0;
     try {
       if (!("caches" in window)) throw new Error("This browser does not support persistent Cache Storage.");
       const cache = await caches.open("chess-legends-stockfish-v19.0.2");
@@ -289,7 +287,6 @@ export default function PracticePage() {
           await cache.delete(asset);
           throw new Error("The cached file size did not match the download for " + asset + ".");
         }
-        loadedTotal += expectedLength || 1;
         setFullDownloadProgress(Math.min(99, Math.round((FULL_ENGINE_FILES.indexOf(asset) + 1) / FULL_ENGINE_FILES.length * 100)));
       }
       const verified = await Promise.all(FULL_ENGINE_FILES.map((asset) => cache.match(asset)));
