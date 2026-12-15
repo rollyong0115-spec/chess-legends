@@ -30,7 +30,7 @@ The full multi-threaded build needs cross-origin isolation headers (Cross-Origin
    - R2_BUCKET_NAME
    - R2_PUBLIC_BASE_URL — the public custom-domain base, e.g. https://engine.your-domain.example
 6. Run GitHub Actions → Publish Stockfish Full Engine to Cloudflare R2 → Run workflow.
-6. Confirm the following public objects load:
+7. Confirm the following public objects load:
    - /stockfish/19.0.2/stockfish-19-single.js
    - /stockfish/19.0.2/stockfish-19-single.wasm
    - /stockfish/19.0.2/Copying.txt
