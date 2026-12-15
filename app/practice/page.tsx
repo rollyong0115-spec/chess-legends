@@ -28,8 +28,8 @@ const CLOCKS: Record<TimeControl, { minutes: number; increment: number; label: s
   "15+10": { minutes: 15, increment: 10, label: "Rapid · 15 min + 10 sec" },
 };
 const VALUES: Record<string, number> = { p: 100, n: 320, b: 335, r: 500, q: 900, k: 20000 };
-const FULL_ENGINE_BASE_URL = (process.env.NEXT_PUBLIC_STOCKFISH_FULL_BASE_URL || "").replace(/\/+$/, "");
 const FULL_ENGINE_DOWNLOAD_BYTES = 99_197_314;
+const FULL_ENGINE_FILES = ["/stockfish/stockfish-19-single.js", "/stockfish/stockfish-19-single.wasm"];
 
 function evaluate(game: Chess, aiSide: Side): number {
   if (game.isCheckmate()) return game.turn() === aiSide ? -100000 : 100000;
@@ -132,7 +132,7 @@ export default function PracticePage() {
     stockfishReady.current = false;
     pendingEngineMove.current = null;
     const workerUrl = engineMode === "full"
-      ? "/api/engine/full-worker"
+      ? "/stockfish/stockfish-19-single.js"
       : "/stockfish/stockfish-19-lite-single.js";
     setEngineStatus(engineMode === "full" ? "Loading Full Stockfish 19…" : "Loading Stockfish Lite 19…");
     const worker = new Worker(workerUrl);
@@ -185,7 +185,7 @@ export default function PracticePage() {
   }, [engineMode]);
 
   useEffect(() => {
-    if (FULL_ENGINE_BASE_URL && window.localStorage.getItem("chess-legends-stockfish-full-v19.0.2") === "ready") {
+    if (window.localStorage.getItem("chess-legends-stockfish-full-v19.0.2") === "ready") {
       setEngineMode("full");
     }
   }, []);
@@ -242,35 +242,37 @@ export default function PracticePage() {
   }, [fen, aiEnabled, humanSide, difficulty, finished, turn, engineStatus]);
 
   async function downloadFullEngine() {
-    if (!FULL_ENGINE_BASE_URL || fullDownloadBusy) return;
+    if (fullDownloadBusy) return;
     setFullDownloadBusy(true);
     setFullDownloadProgress(0);
-    setFullEngineMessage("Downloading the full engine. Keep this page open until it finishes.");
-    const assets = ["stockfish-19-single.js", "stockfish-19-single.wasm"];
+    setFullEngineMessage("Downloading Stockfish 19 Full to your browser cache. Keep this page open until it finishes.");
     let loadedTotal = 0;
     try {
-      for (const asset of assets) {
-        const response = await fetch(FULL_ENGINE_BASE_URL + "/" + asset, { mode: "cors", cache: "force-cache" });
+      for (const asset of FULL_ENGINE_FILES) {
+        const response = await fetch(asset, { cache: "force-cache" });
         if (!response.ok) throw new Error(asset + " returned HTTP " + response.status);
         if (!response.body) {
           const data = await response.arrayBuffer();
           loadedTotal += data.byteLength;
-          setFullDownloadProgress(Math.min(100, Math.round(loadedTotal / FULL_ENGINE_DOWNLOAD_BYTES * 100)));
-          continue;
+        } else {
+          const reader = response.body.getReader();
+          while (true) {
+            const chunk = await reader.read();
+            if (chunk.done) break;
+            loadedTotal += chunk.value.byteLength;
+            setFullDownloadProgress(Math.min(99, Math.round(loadedTotal / FULL_ENGINE_DOWNLOAD_BYTES * 100)));
+          }
         }
-        const reader = response.body.getReader();
-        while (true) {
-          const chunk = await reader.read();
-          if (chunk.done) break;
-          loadedTotal += chunk.value.byteLength;
-          setFullDownloadProgress(Math.min(100, Math.round(loadedTotal / FULL_ENGINE_DOWNLOAD_BYTES * 100)));
-        }
+      }
+      if (loadedTotal < FULL_ENGINE_DOWNLOAD_BYTES * 0.99) {
+        throw new Error("The engine download was incomplete. Please retry on a stable connection.");
       }
       setFullDownloadProgress(100);
       window.localStorage.setItem("chess-legends-stockfish-full-v19.0.2", "ready");
       setEngineMode("full");
-      setFullEngineMessage("Full engine downloaded. Starting it now…");
+      setFullEngineMessage("Full engine is ready. Your browser will cache these versioned files when possible.");
     } catch (error) {
+      window.localStorage.removeItem("chess-legends-stockfish-full-v19.0.2");
       setFullEngineMessage("Download failed: " + (error instanceof Error ? error.message : "Check your connection and try again."));
     } finally {
       setFullDownloadBusy(false);
@@ -541,16 +543,12 @@ export default function PracticePage() {
             <p className="practice-tip">Engine status: {engineStatus}. The Lite engine is small; Full Stockfish uses a roughly 99 MB download for deeper analysis.</p>
             <p className="practice-tip">Selected path: <strong>{EXPERIENCE_OPTIONS.find((option) => option.value === experience)?.label}</strong>.</p>
             <div className="practice-engine-upgrade">
-              {FULL_ENGINE_BASE_URL ? (
-                engineMode === "full" ? (
+              {engineMode === "full" ? (
                   <button type="button" onClick={useLiteEngine} disabled={fullDownloadBusy}>USE LITE ENGINE</button>
-                ) : (
-                  <button type="button" onClick={() => void downloadFullEngine()} disabled={fullDownloadBusy}>
-                    {fullDownloadBusy ? "DOWNLOADING FULL ENGINE…" : "DOWNLOAD FULL ENGINE · ~95 MB"}
-                  </button>
-                )
               ) : (
-                <p className="practice-tip">Full Engine is coming soon. Our separate engine download host has not been connected yet.</p>
+                <button type="button" onClick={() => void downloadFullEngine()} disabled={fullDownloadBusy}>
+                  {fullDownloadBusy ? "DOWNLOADING FULL ENGINE…" : "DOWNLOAD FULL ENGINE · ~95 MB"}
+                </button>
               )}
               {fullDownloadBusy && <p className="practice-tip" aria-live="polite">Download progress: {fullDownloadProgress}%</p>}
               {fullEngineMessage && <p className="practice-tip" aria-live="polite">{fullEngineMessage}</p>}
