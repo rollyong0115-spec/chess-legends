@@ -10,7 +10,7 @@ type Side = "w" | "b";
 type Difficulty = "beginner" | "club" | "advanced";
 type Experience = "complete_beginner" | "beginner" | "intermediate" | "advanced";
 type TimeControl = "untimed" | "1+0" | "3+0" | "3+2" | "5+0" | "10+0" | "15+10";
-type CoachHint = { san: string; explanation: string; from: Square; to: Square };
+type CoachHint = { san: string; instruction: string; explanation: string; from: Square; to: Square };
 
 const EXPERIENCE_OPTIONS: { value: Experience; label: string; detail: string }[] = [
   { value: "complete_beginner", label: "Complete beginner", detail: "I've never played chess before." },
@@ -210,21 +210,35 @@ export default function PracticePage() {
       const position = new Chess(fen);
       const candidate = chooseComputerMove(fen, turn, "club");
       if (!candidate) {
-        setCoachHint({ san: "No legal move", explanation: "There are no legal moves in this position. Check whether the game has ended.", from: "a1", to: "a1" });
+        setCoachHint({ san: "No legal move", instruction: "There isn't a legal move to suggest right now.", explanation: "The game may have ended. Start a new game if you want to practise another position.", from: "a1", to: "a1" });
         setCoachLoading(false);
         return;
       }
       const movingPiece = position.get(candidate.from as Square);
       const played = position.move({ from: candidate.from, to: candidate.to, promotion: candidate.promotion ?? "q" });
       const pieceNames: Record<string, string> = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
-      let explanation = "This is a useful candidate because it improves your position. Look at the squares it controls and whether it can be safely captured.";
-      if (position.isCheckmate()) explanation = "This move delivers checkmate. The opposing king has no legal escape.";
-      else if (position.isCheck()) explanation = "This move gives check. Your opponent must deal with the attack on their king.";
-      else if (played.isCapture()) explanation = "This move captures an opposing piece. Before playing it, make sure your moving piece will not be lost to a reply.";
-      else if (played.flags.includes("k") || played.flags.includes("q")) explanation = "Castling moves your king to safety and brings your rook toward the center.";
-      else if (movingPiece?.type === "p" && ["d4", "e4", "d5", "e5"].includes(played.to)) explanation = "This pawn move fights for the center. Central squares help your pieces reach more of the board.";
-      else if (movingPiece) explanation = "Consider moving your " + (pieceNames[movingPiece.type] || "piece") + " to " + played.to + ". This candidate improves its activity; check that the destination is safe.";
-      setCoachHint({ san: played.san, explanation, from: played.from as Square, to: played.to as Square });
+      const colourNames: Record<Side, string> = { w: "White", b: "Black" };
+      const pieceName = movingPiece ? pieceNames[movingPiece.type] || "piece" : "piece";
+      const capturedName = played.captured ? pieceNames[played.captured] || "piece" : "piece";
+      let instruction = "Move your " + pieceName + " from " + played.from + " to " + played.to + ".";
+      let explanation = "This move develops your piece to a useful square. Before playing it, check whether your opponent can capture it.";
+      if (played.flags.includes("k") || played.flags.includes("q")) {
+        const kingDestination = played.to;
+        instruction = "Castle your king from " + played.from + " to " + kingDestination + ". The rook will move automatically.";
+        explanation = "Castling is a special move that helps protect your king by moving it toward the corner and bringing your rook into play.";
+      } else if (played.isCapture()) {
+        instruction = "Move your " + pieceName + " from " + played.from + " to " + played.to + " to capture Black's or White's " + capturedName + ".";
+        instruction = instruction.replace("Black's or White's", colourNames[turn === "w" ? "b" : "w"] + "'s");
+        explanation = "The x in chess notation means a capture. You take the opponent's piece on the destination square.";
+      }
+      if (played.isPromotion()) {
+        instruction = "Move your pawn from " + played.from + " to " + played.to + " and promote it to a queen.";
+        explanation = "Your pawn has reached the far end of the board and becomes a queen.";
+      }
+      if (position.isCheckmate()) explanation += " This is checkmate: the opposing king has no legal escape.";
+      else if (position.isCheck()) explanation += " This also gives check, so your opponent must respond to the attack on their king.";
+      else if (movingPiece?.type === "p" && ["d4", "e4", "d5", "e5"].includes(played.to)) explanation += " It also helps you fight for control of the centre.";
+      setCoachHint({ san: played.san, instruction, explanation, from: played.from as Square, to: played.to as Square });
       setCoachLoading(false);
     }, 30);
   }
@@ -393,7 +407,7 @@ export default function PracticePage() {
             <div className="practice-coach-heading"><div><div className="section-kicker">CHESS LEGENDS COACH</div><h3>NEED A <em>HINT?</em></h3></div><span aria-hidden="true">♟</span></div>
             <p>Get a legal move suggestion and a simple explanation. Use it to learn—not just to copy.</p>
             <button type="button" onClick={requestCoachHint} disabled={finished || thinking || coachLoading || (aiEnabled && turn !== humanSide)}>{coachLoading ? "THINKING…" : "SHOW ME A HINT"}</button>
-            {coachHint && <div className="practice-coach-answer"><strong>{coachHint.san}</strong><span>{coachHint.explanation}</span><small>Hint powered by the local Chess Legends practice engine. It is a learning suggestion, not a guaranteed best move.</small></div>}
+            {coachHint && <div className="practice-coach-answer"><strong>{coachHint.instruction}</strong><span>{coachHint.explanation}</span><small>Chess notation: {coachHint.san} · Move from {coachHint.from} to {coachHint.to}. Hint powered by the local practice engine; it is a learning suggestion, not a guaranteed best move.</small></div>}
           </section>
           {finished && (
             <div className="practice-result">
