@@ -312,3 +312,33 @@ a.dashboard-action:hover{border-color:var(--gold);transform:translateY(-3px)}
  .academy-footer-actions{align-items:start;flex-direction:column}
  .practice-coach{padding:15px}
 }
+
+/* Community support and feedback */
+.feedback-page,.donate-page{min-height:100vh;background:var(--bg)}
+.feedback-wrap,.donate-wrap{max-width:850px;margin:0 auto;padding:85px 7% 100px}
+.feedback-wrap h1,.donate-wrap h1{font-size:clamp(42px,6vw,68px)}
+.feedback-intro,.donate-intro{max-width:650px;color:var(--muted);font-size:13px;line-height:1.9}
+.feedback-panel,.donate-card{margin-top:35px;padding:30px;background:var(--panel);border:1px solid var(--line)}
+.feedback-panel textarea{min-height:150px}
+.feedback-success,.feedback-notice{font-size:12px;line-height:1.7;margin-top:18px}
+.feedback-success{color:var(--gold)}.feedback-notice{color:#e5a18d}
+.feedback-privacy{color:var(--muted);font-size:10px;line-height:1.6;margin-top:20px}
+.feedback-back{display:inline-block;color:var(--gold);font-size:11px;margin-top:25px}
+.feedback-admin-list{display:grid;gap:16px;margin-top:30px}
+.feedback-admin-card{padding:25px;background:var(--panel);border:1px solid var(--line)}
+.feedback-admin-card>p{color:#d6d6d1;font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.feedback-admin-meta{display:flex;justify-content:space-between;gap:15px;color:var(--gold);font-size:10px;letter-spacing:1px}
+.feedback-admin-meta time{color:var(--muted);letter-spacing:0}
+.donate-wrap{text-align:center}
+.donate-intro{margin:0 auto}
+.donate-card{max-width:560px;margin:38px auto 0;text-align:center}
+.donate-symbol{font-size:38px;color:var(--gold);margin-bottom:16px}
+.donate-card h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.5px}
+.donate-card>p{font-size:12px;color:var(--muted)}
+.donate-amounts{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin:20px 0 28px}
+.donate-amounts span{border:1px solid #51432a;padding:10px 14px;color:var(--gold);font-size:12px}
+.donate-qr-placeholder{min-height:170px;border:1px dashed #806b43;background:#0b0e12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:22px}
+.donate-qr-placeholder strong{color:var(--gold);font:22px 'Playfair Display'}
+.donate-qr-placeholder span{max-width:320px;color:var(--muted);font-size:11px;line-height:1.6}
+.donate-card .donate-small{margin-top:25px;font-size:10px;line-height:1.8}
+@media(max-width:700px){.feedback-wrap,.donate-wrap{padding:60px 7% 80px}.feedback-panel,.donate-card{padding:22px}.feedback-admin-meta{flex-direction:column;gap:7px}}
