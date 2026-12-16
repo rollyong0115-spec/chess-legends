@@ -29,6 +29,7 @@ const menus = [
   { label: "COMMUNITY", items: [
     { label: "Community Hub", href: "/community", icon: "◉" },
     { label: "Messages", href: "/messages", icon: "✉" },
+    { label: "Notifications", href: "/notifications", icon: "♢" },
     { label: "Clans", href: "/clans", icon: "⚑" },
     { label: "Player Directory", href: "/players", icon: "♙" },
     { label: "Feedback", href: "/feedback", icon: "✦" },
