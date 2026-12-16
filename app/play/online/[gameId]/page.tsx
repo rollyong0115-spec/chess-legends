@@ -124,7 +124,8 @@ export default function OnlineGamePage() {
       <h1>THE <em>ARENA.</em></h1>
       {state ? <>
         <div className="online-game-opponents"><div><small>WHITE</small><strong>{state.playerColor === "white" ? "YOU" : state.opponent?.display_name || state.opponent?.username || "OPPONENT"}</strong><b>{clockLabel(whiteClock)}</b></div><span>VS</span><div><small>BLACK</small><strong>{state.playerColor === "black" ? "YOU" : state.opponent?.display_name || state.opponent?.username || "OPPONENT"}</strong><b>{clockLabel(blackClock)}</b></div></div>
-        <div className="online-board-toolbar"><span>LIVE BOARD</span><button className="button secondary" type="button" onClick={() => void toggleBoardFullscreen()}>{isBoardFullscreen ? "EXIT FULL SCREEN" : "EXPAND BOARD ⛶"}</button></div>\n        <div className="online-board-wrap" ref={boardWrapRef}><Chessboard options={options} /></div>
+        <div className="online-board-toolbar"><span>LIVE BOARD</span><button className="button secondary" type="button" onClick={() => void toggleBoardFullscreen()}>{isBoardFullscreen ? "EXIT FULL SCREEN" : "EXPAND BOARD ⛶"}</button></div>
+        <div className="online-board-wrap" ref={boardWrapRef}><Chessboard options={options} /></div>
         <div className="online-game-status" aria-live="polite">{active ? (isMyTurn ? "YOUR TURN" : "OPPONENT'S TURN") : "MATCH FINISHED"} · {notice}</div>
         <div className="online-game-actions">{active && <button className="button secondary" disabled={busy} onClick={() => void resign()}>RESIGN</button>}<Link className="button primary" href="/play/online">BACK TO LOBBY</Link></div>
         <section className="online-move-list"><div className="section-kicker">MOVE HISTORY</div><div>{state.moves.length ? state.moves.map((move) => <span key={move.ply}>{Math.ceil(move.ply / 2)}. {move.san} </span>) : "The first move is waiting."}</div></section>
