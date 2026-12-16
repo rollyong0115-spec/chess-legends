@@ -171,7 +171,7 @@ export default function ClanChatPage() {
               <h2>MEMBERS <span>{members.length}</span></h2>
               {members.map((member) => <div className="clan-chat-member" key={member.user_id}>
                 <div><strong>{member.display_name || member.username}</strong><small>@{member.username} · {member.role.toUpperCase()}</small></div>
-                {isLeader && member.role !== "leader" && <select aria-label={"Role for " + member.username} value={member.role} disabled={busy} onChange={(event) => void changeRole(member, event.target.value as "member" | "officer")}>
+                {isLeader && member.role !== "leader" && <select aria-label={"Role for " + member.username} value={member.role} disabled={busy} onChange={(event) => void changeRole(member, event.target.value as "member" | "officer" | "vice_leader")}>
                   <option value="member">Member</option><option value="officer">Officer</option><option value="vice_leader">Vice Leader</option>
                 </select>}
               </div>)}
