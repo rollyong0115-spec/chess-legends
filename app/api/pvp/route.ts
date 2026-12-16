@@ -58,6 +58,8 @@ export async function GET(request: NextRequest) {
     if (view === "game") {
       const gameId = request.nextUrl.searchParams.get("game_id");
       if (!gameId) return jsonError("Missing game id.");
+      const { error: timeoutError } = await admin.rpc("settle_chess_timeout", { p_game_id: gameId, p_actor_id: user.id });
+      if (timeoutError) console.error("[pvp] timeout settlement check failed", { code: timeoutError.code, message: timeoutError.message });
       const { data: game, error } = await admin.from("games").select("*").eq("id", gameId).maybeSingle();
       if (error || !game || ![game.white_player_id, game.black_player_id].includes(user.id)) return jsonError("Game not found.", 404);
       const { data: moves } = await admin.from("game_moves").select("ply,player_id,san,uci,fen_after,played_at").eq("game_id", gameId).order("ply");
@@ -179,9 +181,8 @@ export async function POST(request: NextRequest) {
         const elapsed = Math.max(0, now - new Date(game.last_move_at).getTime());
         if (isWhiteTurn) whiteClock -= elapsed; else blackClock -= elapsed;
         if ((isWhiteTurn ? whiteClock : blackClock) <= 0) {
-          const result = isWhiteTurn ? "0-1" : "1-0";
-          await admin.from("games").update({ status: "completed", result, termination: "timeout", completed_at: new Date(now).toISOString(), state_version: Number(game.state_version) + 1 }).eq("id", gameId).eq("state_version", expectedVersion);
-          return jsonError("Your clock has expired.", 409);
+          await admin.rpc("settle_chess_timeout", { p_game_id: gameId, p_actor_id: user.id });
+          return jsonError("Your clock has expired. The game has been recorded as a timeout.", 409);
         }
       }
       let move: ReturnType<Chess["move"]>;
