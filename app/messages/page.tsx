@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
@@ -9,7 +9,7 @@ import { supabase } from "@/lib/supabase";
 type Friend = { id: string; username: string; display_name: string | null; avatar_url: string | null };
 type Message = { id: string; sender_id: string; recipient_id: string; body: string; created_at: string; read_at: string | null };
 
-export default function MessagesPage() {
+function MessagesPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const requestedRecipient = searchParams.get("to") || "";
@@ -120,4 +120,8 @@ export default function MessagesPage() {
       <footer><Link className="brand" href="/">♞ CHESS LEGENDS</Link><span>PLAY. COMPETE. RISE.</span><span>© 2026 CHESS LEGENDS</span></footer>
     </main>
   );
+}
+
+export default function MessagesPage() {
+  return <Suspense fallback={<main className="messages-page"><div className="messages-wrap">Loading inbox…</div></main>}><MessagesPageContent /></Suspense>;
 }
