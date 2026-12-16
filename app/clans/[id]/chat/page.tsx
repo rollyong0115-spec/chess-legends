@@ -7,7 +7,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 
 type Clan = { id: string; name: string; tag: string; chat_history_policy: "full" | "7_days" | "30_days" | "since_joining" };
-type Member = { user_id: string; role: "leader" | "officer" | "member"; joined_at: string; username: string; display_name: string | null };
+type Member = { user_id: string; role: "leader" | "vice_leader" | "officer" | "member"; joined_at: string; username: string; display_name: string | null };
 type ChatMessage = { id: string; clan_id: string; sender_id: string; body: string; created_at: string };
 
 const historyOptions = [
@@ -30,9 +30,10 @@ export default function ClanChatPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [inviteUsername, setInviteUsername] = useState("");
 
   const myMembership = useMemo(() => members.find((member) => member.user_id === user?.id), [members, user]);
-  const canManage = myMembership?.role === "leader" || myMembership?.role === "officer";
+  const canManage = myMembership?.role === "leader" || myMembership?.role === "vice_leader" || myMembership?.role === "officer";
   const isLeader = myMembership?.role === "leader";
 
   const loadChat = useCallback(async (uid: string) => {
@@ -112,7 +113,7 @@ export default function ClanChatPage() {
     setBusy(false);
   }
 
-  async function changeRole(member: Member, role: "member" | "officer") {
+  async function changeRole(member: Member, role: "member" | "officer" | "vice_leader") {
     if (!supabase || !isLeader || member.role === "leader") return;
     setBusy(true); setNotice("");
     const { error } = await supabase.from("clan_members").update({ role }).eq("clan_id", clanId).eq("user_id", member.user_id);
@@ -122,6 +123,20 @@ export default function ClanChatPage() {
       setNotice("Clan role updated.");
     }
     setBusy(false);
+  }
+
+  async function sendInvite(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const username = inviteUsername.trim().replace(/^@/, "");
+    if (!supabase || !user || !canManage || !username || busy) return;
+    setBusy(true); setNotice("");
+    const { data: target, error: lookupError } = await supabase.from("profiles").select("id,username").ilike("username", username).maybeSingle();
+    if (lookupError || !target) { setNotice("We couldn’t find that username."); setBusy(false); return; }
+    if (target.id === user.id) { setNotice("You can’t invite yourself."); setBusy(false); return; }
+    const { error } = await supabase.from("clan_invites").insert({ clan_id: clanId, invited_user_id: target.id, invited_by: user.id });
+    setBusy(false);
+    if (error) setNotice(error.code === "23505" ? "There is already a pending invitation for this player." : error.message);
+    else { setInviteUsername(""); setNotice("Invitation sent to @" + target.username + "."); }
   }
 
   if (loading) return <main className="clan-chat-page"><div className="clan-chat-wrap">Loading clan chat…</div></main>;
@@ -157,9 +172,10 @@ export default function ClanChatPage() {
               {members.map((member) => <div className="clan-chat-member" key={member.user_id}>
                 <div><strong>{member.display_name || member.username}</strong><small>@{member.username} · {member.role.toUpperCase()}</small></div>
                 {isLeader && member.role !== "leader" && <select aria-label={"Role for " + member.username} value={member.role} disabled={busy} onChange={(event) => void changeRole(member, event.target.value as "member" | "officer")}>
-                  <option value="member">Member</option><option value="officer">Officer</option>
+                  <option value="member">Member</option><option value="officer">Officer</option><option value="vice_leader">Vice Leader</option>
                 </select>}
               </div>)}
+              {canManage && <form className="clan-invite-form" onSubmit={sendInvite}><div className="section-kicker">GROW YOUR TEAM</div><label>INVITE BY USERNAME<input value={inviteUsername} onChange={(event) => setInviteUsername(event.target.value)} maxLength={30} placeholder="@playername" required /></label><button className="submit" disabled={busy || !inviteUsername.trim()}>SEND CLAN INVITE ↗</button><p>Only players who are not already in a clan can accept.</p></form>}
               {canManage && <div className="clan-chat-settings">
                 <div className="section-kicker">NEW MEMBER HISTORY</div>
                 <label>WHAT CAN NEW MEMBERS READ?
