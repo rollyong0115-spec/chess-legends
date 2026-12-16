@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
 type Challenge = {
-  id: string; challenger_id: string; challenged_id: string; status: string;
+  id: string; challenger_id: string; challenged_id: string; status: string; game_id: string | null;
   time_control: string; created_at: string; expires_at: string; incoming: boolean;
   opponent: { id: string; username: string; display_name: string | null; avatar_url: string | null } | null;
 };
@@ -81,7 +81,7 @@ export default function OnlineLobbyPage() {
             <div className="online-challenge-list">{challenges.map((challenge) => (
               <article className="online-challenge-row" key={challenge.id}>
                 <div><strong>{challenge.opponent?.display_name || challenge.opponent?.username || "Chess player"}</strong><span>@{challenge.opponent?.username || "player"} · {challenge.time_control}</span><small>{challenge.incoming ? "INCOMING INVITATION" : "WAITING FOR THEIR RESPONSE"}</small></div>
-                {challenge.incoming ? <div className="online-challenge-actions"><button className="button primary" disabled={busy} onClick={() => void respond(challenge, true)}>ACCEPT</button><button className="button secondary" disabled={busy} onClick={() => void respond(challenge, false)}>DECLINE</button></div> : <span className="online-pending">PENDING</span>}
+                {challenge.status === "accepted" && challenge.game_id ? <Link className="button primary" href={"/play/online/" + challenge.game_id}>OPEN MATCH ↗</Link> : challenge.incoming ? <div className="online-challenge-actions"><button className="button primary" disabled={busy} onClick={() => void respond(challenge, true)}>ACCEPT</button><button className="button secondary" disabled={busy} onClick={() => void respond(challenge, false)}>DECLINE</button></div> : <span className="online-pending">{challenge.status === "accepted" ? "ACCEPTED" : "PENDING"}</span>}
               </article>
             ))}</div>
           )}
