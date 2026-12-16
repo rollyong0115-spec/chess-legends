@@ -80,7 +80,7 @@ export default function NotificationsPage() {
         {!user && !loading ? <div className="friends-empty"><p>Sign in to view your notifications.</p><Link className="primary" href="/#account">SIGN IN ↗</Link></div> : null}
         {user ? <section className="clan-invites-panel">
           <div className="clan-list-heading"><div className="section-kicker">{unread} UNREAD</div><button className="secondary-button" onClick={() => void markAllRead()} disabled={unread===0}>MARK ALL READ</button></div>
-          {loading ? <p>Loading notifications…</p> : items.length === 0 ? <p className="messages-empty">You're all caught up. New activity will appear here.</p> : items.map((item) => (
+          {loading ? <p>Loading notifications…</p> : items.length === 0 ? <p className="messages-empty">You are all caught up. New activity will appear here.</p> : items.map((item) => (
             <article className="clan-invite-row" key={item.id} style={{ opacity: item.read_at ? 0.65 : 1 }}>
               <div><strong>{item.title}</strong><small>{item.body} · {new Date(item.created_at).toLocaleString()}</small></div>
               <div className="clan-invite-actions"><button className="secondary-button" onClick={() => void markRead(item.id)} disabled={Boolean(item.read_at)}>MARK READ</button><Link className="primary" href={item.href} onClick={() => void markRead(item.id)}>OPEN ↗</Link></div>
