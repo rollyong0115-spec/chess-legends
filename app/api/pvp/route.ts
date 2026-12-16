@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
     if (view === "challenges") {
       const { data, error } = await admin.from("challenges").select("id,challenger_id,challenged_id,status,time_control,rated,created_at,expires_at,game_id")
         .or(`challenger_id.eq.${user.id},challenged_id.eq.${user.id}`).in("status", ["pending", "accepted"]).order("created_at", { ascending: false }).limit(50);
-      if (error) return jsonError("Could not load challenges.", 500);
+      if (error) { console.error("[pvp] challenge list query failed", { code: error.code, message: error.message, details: error.details, hint: error.hint }); return jsonError("Could not load challenges.", 500); }
       const ids = [...new Set((data || []).map((c) => c.challenger_id === user.id ? c.challenged_id : c.challenger_id))];
       const { data: profiles } = ids.length ? await admin.from("profiles").select("id,username,display_name,avatar_url").in("id", ids) : { data: [] };
       const byId = new Map((profiles || []).map((p) => [p.id, p]));
@@ -84,8 +84,9 @@ export async function POST(request: NextRequest) {
       const timeControl = String(body.time_control || "5+0");
       if (!/^[a-z0-9_]{3,24}$/.test(opponentUsername)) return jsonError("Enter a valid username.");
       if (!TIME_CONTROLS[timeControl]) return jsonError("Choose a supported time control.");
-      const { data: opponent } = await admin.from("profiles").select("id,username").ilike("username", opponentUsername).maybeSingle();
-      if (!opponent) return jsonError("Player not found.", 404);
+      const { data: opponent, error: opponentError } = await admin.from("profiles").select("id,username").ilike("username", opponentUsername).maybeSingle();
+      if (opponentError) { console.error("[pvp] opponent lookup failed", { code: opponentError.code, message: opponentError.message, details: opponentError.details, hint: opponentError.hint }); return jsonError("Could not look up that player right now.", 500); }
+      if (!opponent) return jsonError("Player not found. Check the exact username in their public profile.", 404);
       if (opponent.id === user.id) return jsonError("You cannot challenge yourself.");
       const { data: existing } = await admin.from("challenges").select("id").eq("challenger_id", user.id).eq("challenged_id", opponent.id).eq("status", "pending").gt("expires_at", new Date().toISOString()).maybeSingle();
       if (existing) return jsonError("You already have a pending challenge with this player.");
@@ -93,7 +94,7 @@ export async function POST(request: NextRequest) {
         challenger_id: user.id, challenged_id: opponent.id, status: "pending",
         time_control: timeControl, rated: false, expires_at: new Date(Date.now() + 10 * 60_000).toISOString(),
       }).select("id").single();
-      if (error) return jsonError("Could not send challenge.", 500);
+      if (error) { console.error("[pvp] challenge insert failed", { code: error.code, message: error.message, details: error.details, hint: error.hint }); return jsonError("Could not send challenge.", 500); }
       return NextResponse.json({ ok: true, challenge_id: data.id });
     }
 
