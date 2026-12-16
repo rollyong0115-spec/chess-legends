@@ -486,3 +486,12 @@ a.dashboard-action:hover{border-color:var(--gold);transform:translateY(-3px)}
 
 .public-profile-actions{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
 .public-profile-actions .primary,.public-profile-actions .secondary-button{display:inline-flex;align-items:center;justify-content:center;padding:12px 16px;font-size:10px;letter-spacing:1px}
+
+/* Direct-message composer: override the global full-width submit button. */
+.messages-compose { display:flex; align-items:flex-end; gap:12px; min-width:0; }
+.messages-compose textarea { display:block; flex:1 1 0; width:0; min-width:0; min-height:58px; max-height:180px; margin:0; resize:vertical; box-sizing:border-box; line-height:1.6; }
+.messages-compose .submit { flex:0 0 120px; width:120px; min-height:58px; margin:0; }
+@media(max-width:620px) {
+  .messages-compose { align-items:stretch; }
+  .messages-compose .submit { flex-basis:96px; width:96px; }
+}
