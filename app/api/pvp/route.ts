@@ -100,7 +100,11 @@ export async function POST(request: NextRequest) {
         challenger_id: user.id, challenged_id: opponent.id, status: "pending",
         time_control: timeControl, rated: false, expires_at: new Date(Date.now() + 10 * 60_000).toISOString(),
       }).select("id").single();
-      if (error) { console.error("[pvp] challenge insert failed", { code: error.code, message: error.message, details: error.details, hint: error.hint }); return jsonError("Could not send challenge.", 500); }
+      if (error) {
+        if (error.code === "23505") return jsonError("You already have a pending challenge with this player.", 409);
+        console.error("[pvp] challenge insert failed", { code: error.code, message: error.message, details: error.details, hint: error.hint });
+        return jsonError("Could not send challenge.", 500);
+      }
       return NextResponse.json({ ok: true, challenge_id: data.id });
     }
 
