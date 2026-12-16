@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { Chess, type Square } from "chess.js";
@@ -27,6 +27,8 @@ export default function OnlineGamePage() {
   const [notice, setNotice] = useState("Connecting to your match…");
   const [busy, setBusy] = useState(false);
   const [tick, setTick] = useState(Date.now());
+  const boardWrapRef = useRef<HTMLDivElement>(null);
+  const [isBoardFullscreen, setIsBoardFullscreen] = useState(false);
 
   const refresh = useCallback(async () => {
     const response = await fetch("/api/pvp?view=game&game_id=" + encodeURIComponent(gameId), { cache: "no-store" });
@@ -75,7 +77,7 @@ export default function OnlineGamePage() {
     return true;
   }
 
-  async function resign() {
+  async function toggleBoardFullscreen() {\n    const boardElement = boardWrapRef.current;\n    if (!boardElement) return;\n    try {\n      if (document.fullscreenElement === boardElement) await document.exitFullscreen();\n      else await boardElement.requestFullscreen();\n    } catch {\n      setNotice("Full-screen mode is unavailable in this browser. You can still use the larger board.");\n    }\n  }\n\n  async function resign() {
     if (!window.confirm("Resign this game?")) return;
     setBusy(true);
     const response = await fetch("/api/pvp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "resign", game_id: gameId }) });
@@ -105,7 +107,7 @@ export default function OnlineGamePage() {
       <h1>THE <em>ARENA.</em></h1>
       {state ? <>
         <div className="online-game-opponents"><div><small>WHITE</small><strong>{state.playerColor === "white" ? "YOU" : state.opponent?.display_name || state.opponent?.username || "OPPONENT"}</strong><b>{clockLabel(whiteClock)}</b></div><span>VS</span><div><small>BLACK</small><strong>{state.playerColor === "black" ? "YOU" : state.opponent?.display_name || state.opponent?.username || "OPPONENT"}</strong><b>{clockLabel(blackClock)}</b></div></div>
-        <div className="online-board-wrap"><Chessboard options={options} /></div>
+        <div className="online-board-toolbar"><span>LIVE BOARD</span><button className="button secondary" type="button" onClick={() => void toggleBoardFullscreen()}>{isBoardFullscreen ? "EXIT FULL SCREEN" : "EXPAND BOARD ⛶"}</button></div>\n        <div className="online-board-wrap" ref={boardWrapRef}><Chessboard options={options} /></div>
         <div className="online-game-status" aria-live="polite">{active ? (isMyTurn ? "YOUR TURN" : "OPPONENT'S TURN") : "MATCH FINISHED"} · {notice}</div>
         <div className="online-game-actions">{active && <button className="button secondary" disabled={busy} onClick={() => void resign()}>RESIGN</button>}<Link className="button primary" href="/play/online">BACK TO LOBBY</Link></div>
         <section className="online-move-list"><div className="section-kicker">MOVE HISTORY</div><div>{state.moves.length ? state.moves.map((move) => <span key={move.ply}>{Math.ceil(move.ply / 2)}. {move.san} </span>) : "The first move is waiting."}</div></section>
