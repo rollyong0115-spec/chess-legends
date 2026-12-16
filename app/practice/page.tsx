@@ -110,7 +110,6 @@ export default function PracticePage() {
 
   const turn = game.current.turn();
   const finished = game.current.isGameOver() || flaggedSide !== null;
-  const aiSide: Side = humanSide === "w" ? "b" : "w";
   const orientation = aiEnabled ? (humanSide === "w" ? "white" : "black") : "white";
   const incrementMs = CLOCKS[timeControl].increment * 1000;
   const status = flaggedSide
