@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 
 type Profile = {
@@ -30,6 +31,8 @@ export default function PublicPlayerProfile() {
   const params = useParams<{ username: string }>();
   const username = decodeURIComponent(params.username);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [viewer, setViewer] = useState<User | null>(null);
+  const [isFriend, setIsFriend] = useState(false);
   const [games, setGames] = useState<Game[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -130,7 +133,7 @@ export default function PublicPlayerProfile() {
                 </div>
               </div>
             </div>
-            <p className="public-bio">{profile.bio || "This player is building their Chess Legends story."}</p>
+            {viewer && viewer.id !== profile.id && <div className="public-profile-actions">{isFriend ? <Link className="primary" href={"/messages?to=" + profile.id}>MESSAGE PLAYER ↗</Link> : <Link className="secondary-button" href="/friends">ADD FRIEND TO MESSAGE</Link>}</div>}\n            <p className="public-bio">{profile.bio || "This player is building their Chess Legends story."}</p>
             <div className="profile-details">
               {profile.favorite_opening ? <div><small>FAVORITE OPENING</small><strong>{profile.favorite_opening}</strong></div> : null}
               {profile.website_url ? <div><small>WEBSITE</small><strong><a href={profile.website_url} target="_blank" rel="noreferrer">{profile.website_url}</a></strong></div> : null}
