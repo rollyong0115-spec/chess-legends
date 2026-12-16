@@ -21,7 +21,7 @@ const menus = [
   ]},
   { label: "PLAY", items: [
     { label: "Play Bots", href: "/practice", icon: "🤖" },
-    { label: "Play Online", href: null, icon: "♟" },
+    { label: "Play Online", href: "/play/online", icon: "♟" },
     { label: "Friends", href: "/friends", icon: "♧" },
     { label: "Tournaments", href: null, icon: "🏆" },
     { label: "Variants", href: null, icon: "♜" },
