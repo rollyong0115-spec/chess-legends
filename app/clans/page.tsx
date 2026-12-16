@@ -71,10 +71,14 @@ export default function ClansPage() {
 
   async function joinClan(clanId: string) {
     if (!supabase || !user) return;
+    if (myMemberships.length) {
+      setNotice("You can only belong to one clan at a time. Leave your current clan before joining another.");
+      return;
+    }
     setBusy(true); setNotice("");
     const { error } = await supabase.from("clan_members").insert({ clan_id: clanId, user_id: user.id, role: "member" });
     setBusy(false);
-    if (error) setNotice(error.code === "23505" ? "You are already in this clan." : error.message);
+    if (error) setNotice(error.code === "23505" ? "You are already in a clan. Leave it before joining another." : error.message);
     else { setNotice("You joined the clan. Welcome aboard!"); await load(); }
   }
 
