@@ -1,0 +1,113 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useParams } from "next/navigation";
+import Link from "next/link";
+import { Chess, type Square } from "chess.js";
+import { Chessboard, type PieceDropHandlerArgs } from "react-chessboard";
+import { supabase } from "@/lib/supabase";
+
+type GameState = {
+  game: { id: string; white_player_id: string; black_player_id: string; status: string; result: string | null; current_fen: string; ply_count: number; white_clock_ms: number | null; black_clock_ms: number | null; increment_ms: number; last_move_at: string | null; state_version: number; termination: string | null };
+  moves: { ply: number; san: string; player_id: string; uci: string }[];
+  opponent: { username: string; display_name: string | null; avatar_url: string | null } | null;
+  playerColor: "white" | "black";
+};
+
+function clockLabel(ms: number | null) {
+  if (ms === null) return "—";
+  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}
+
+export default function OnlineGamePage() {
+  const params = useParams<{ gameId: string }>();
+  const gameId = params.gameId;
+  const [state, setState] = useState<GameState | null>(null);
+  const [notice, setNotice] = useState("Connecting to your match…");
+  const [busy, setBusy] = useState(false);
+  const [tick, setTick] = useState(Date.now());
+
+  const refresh = useCallback(async () => {
+    const response = await fetch("/api/pvp?view=game&game_id=" + encodeURIComponent(gameId), { cache: "no-store" });
+    const payload = await response.json();
+    if (!response.ok) { setNotice(payload.error || "Unable to load this match."); return; }
+    setState(payload);
+    setNotice(payload.game.status === "in_progress" ? "Connected · moves are validated by Chess Legends servers." : "This match has finished.");
+  }, [gameId]);
+
+  useEffect(() => { void refresh(); const timer = window.setInterval(() => void refresh(), 5000); return () => window.clearInterval(timer); }, [refresh]);
+  useEffect(() => {
+    const timer = window.setInterval(() => setTick(Date.now()), 250);
+    return () => window.clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    if (!supabase) return;
+    const channel = supabase.channel("pvp-game-" + gameId)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "games", filter: "id=eq." + gameId }, () => void refresh())
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "game_moves", filter: "game_id=eq." + gameId }, () => void refresh())
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [gameId, refresh]);
+
+  const chess = useMemo(() => {
+    try { return new Chess(state?.game.current_fen || undefined); } catch { return new Chess(); }
+  }, [state?.game.current_fen]);
+  const isMyTurn = state ? chess.turn() === (state.playerColor === "white" ? "w" : "b") : false;
+  const active = state?.game.status === "in_progress";
+  const whiteClock = state?.game.white_clock_ms == null ? null : Number(state.game.white_clock_ms) - (active && chess.turn() === "w" && state.game.last_move_at ? tick - new Date(state.game.last_move_at).getTime() : 0);
+  const blackClock = state?.game.black_clock_ms == null ? null : Number(state.game.black_clock_ms) - (active && chess.turn() === "b" && state.game.last_move_at ? tick - new Date(state.game.last_move_at).getTime() : 0);
+
+  async function onPieceDrop({ sourceSquare, targetSquare }: PieceDropHandlerArgs) {
+    if (!state || !targetSquare || !active || !isMyTurn || busy) return false;
+    setBusy(true);
+    try {
+      const response = await fetch("/api/pvp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "move", game_id: gameId, from: sourceSquare, to: targetSquare, state_version: state.game.state_version }) });
+      const payload = await response.json();
+      if (!response.ok) { setNotice(payload.error || "Move rejected."); await refresh(); return false; }
+      setNotice("Played " + payload.san + ".");
+      await refresh();
+      return true;
+    } catch { setNotice("Connection lost. Your move was not confirmed."); return false; }
+    finally { setBusy(false); }
+  }
+
+  async function resign() {
+    if (!window.confirm("Resign this game?")) return;
+    setBusy(true);
+    const response = await fetch("/api/pvp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "resign", game_id: gameId }) });
+    const payload = await response.json();
+    setNotice(response.ok ? "You resigned." : payload.error || "Could not resign.");
+    await refresh();
+    setBusy(false);
+  }
+
+  const options = {
+    id: "chess-legends-online-" + gameId,
+    position: state?.game.current_fen || "start",
+    boardOrientation: state?.playerColor || "white",
+    allowDragging: Boolean(active && isMyTurn && !busy),
+    showNotation: true,
+    showAnimations: true,
+    animationDurationInMs: 140,
+    boardStyle: { borderRadius: "3px", border: "5px solid #302719", boxShadow: "0 18px 55px rgba(0,0,0,.48)", overflow: "hidden" as const, width: "100%" },
+    lightSquareStyle: { backgroundColor: "#eadcc4" },
+    darkSquareStyle: { backgroundColor: "#9b7656" },
+    onPieceDrop,
+  };
+
+  return (
+    <main className="page-shell online-game-page">
+      <div className="section-kicker">CHESS LEGENDS · LIVE PVP</div>
+      <h1>THE <em>ARENA.</em></h1>
+      {state ? <>
+        <div className="online-game-opponents"><div><small>WHITE</small><strong>{state.game.white_player_id === state.game.white_player_id ? (state.playerColor === "white" ? "YOU" : state.opponent?.display_name || state.opponent?.username || "OPPONENT") : "WHITE"}</strong><b>{clockLabel(whiteClock)}</b></div><span>VS</span><div><small>BLACK</small><strong>{state.playerColor === "black" ? "YOU" : state.opponent?.display_name || state.opponent?.username || "OPPONENT"}</strong><b>{clockLabel(blackClock)}</b></div></div>
+        <div className="online-board-wrap"><Chessboard options={options} /></div>
+        <div className="online-game-status" aria-live="polite">{active ? (isMyTurn ? "YOUR TURN" : "OPPONENT'S TURN") : "MATCH FINISHED"} · {notice}</div>
+        <div className="online-game-actions">{active && <button className="button secondary" disabled={busy} onClick={() => void resign()}>RESIGN</button>}<Link className="button primary" href="/play/online">BACK TO LOBBY</Link></div>
+        <section className="online-move-list"><div className="section-kicker">MOVE HISTORY</div><div>{state.moves.length ? state.moves.map((move) => <span key={move.ply}>{Math.ceil(move.ply / 2)}. {move.san} </span>) : "The first move is waiting."}</div></section>
+        {!active && <p className="online-result">Result: {state.game.result || "—"} · {state.game.termination || "completed"}</p>}
+      </> : <p className="online-feedback">{notice}</p>}
+    </main>
+  );
+}
