@@ -218,7 +218,7 @@ export default function OnlineGamePage() {
               <p>{notice}</p>
             </div>
             <div className="online-game-actions arena-actions">
-              {active && <button className="button secondary" disabled={busy} onClick={() => setNotice("Draw offers are not available yet. We're adding server-verified draw agreements next.")}>½ OFFER DRAW</button>}
+              {active && <button className="button secondary" disabled title="Draw agreements are not implemented yet">½ DRAW · COMING SOON</button>}
               {active && <button className="button secondary" disabled={busy} onClick={() => void resign()}>⚑ RESIGN</button>}
               <Link className="button primary" href="/play/online">NEW MATCH</Link>
             </div>
