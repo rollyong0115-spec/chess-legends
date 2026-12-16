@@ -44,6 +44,18 @@ export default function OnlineLobbyPage() {
     finally { setBusy(false); }
   }
 
+  async function cancel(challenge: Challenge) {
+    setBusy(true);
+    try {
+      const response = await fetch("/api/pvp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "cancel", challenge_id: challenge.id }) });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Could not cancel challenge.");
+      setNotice("Challenge canceled.");
+      await load();
+    } catch (error) { setNotice(error instanceof Error ? error.message : "Something went wrong."); }
+    finally { setBusy(false); }
+  }
+
   async function respond(challenge: Challenge, accept: boolean) {
     setBusy(true);
     try {
@@ -90,7 +102,7 @@ export default function OnlineLobbyPage() {
             <div className="online-challenge-list">{challenges.map((challenge) => (
               <article className="online-challenge-row" key={challenge.id}>
                 <div><strong>{challenge.opponent?.display_name || challenge.opponent?.username || "Chess player"}</strong><span>@{challenge.opponent?.username || "player"} · {challenge.time_control}</span><small>{challenge.incoming ? "INCOMING INVITATION" : "WAITING FOR THEIR RESPONSE"}</small></div>
-                {challenge.status === "accepted" && challenge.game_id ? <Link className="button primary" href={"/play/online/" + challenge.game_id}>OPEN MATCH ↗</Link> : challenge.incoming ? <div className="online-challenge-actions"><button className="button primary" disabled={busy} onClick={() => void respond(challenge, true)}>ACCEPT</button><button className="button secondary" disabled={busy} onClick={() => void respond(challenge, false)}>DECLINE</button></div> : <span className="online-pending">{challenge.status === "accepted" ? "ACCEPTED" : "PENDING"}</span>}
+                {challenge.status === "accepted" && challenge.game_id ? <Link className="button primary" href={"/play/online/" + challenge.game_id}>OPEN MATCH ↗</Link> : challenge.incoming ? <div className="online-challenge-actions"><button className="button primary" disabled={busy} onClick={() => void respond(challenge, true)}>ACCEPT</button><button className="button secondary" disabled={busy} onClick={() => void respond(challenge, false)}>DECLINE</button></div> : challenge.status === "pending" ? <div className="online-challenge-actions"><span className="online-pending">WAITING</span><button className="button secondary" disabled={busy} onClick={() => void cancel(challenge)}>CANCEL</button></div> : <span className="online-pending">ACCEPTED</span>}
               </article>
             ))}</div>
           )}
