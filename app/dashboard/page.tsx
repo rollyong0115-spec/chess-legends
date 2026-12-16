@@ -37,6 +37,7 @@ export default function PlayerDashboard() {
   const [stats, setStats] = useState<Stats>(emptyStats);
   const [games, setGames] = useState<Game[]>([]);
   const [counts, setCounts] = useState<Counts>(emptyCounts);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
 
@@ -61,13 +62,15 @@ export default function PlayerDashboard() {
         supabase!.from("profiles").select("username,display_name,avatar_url,bio,chess_title,country").eq("id", currentUser.id).maybeSingle(),
         supabase!.from("player_stats").select("rating,wins,losses,draws,games_played").eq("user_id", currentUser.id).maybeSingle(),
         supabase!.from("games").select("id,white_player_id,black_player_id,status,result,time_control,started_at,completed_at").or("white_player_id.eq." + currentUser.id + ",black_player_id.eq." + currentUser.id).order("started_at", { ascending: false }).limit(6),
-        supabase!.rpc("get_live_player_counts")
+        supabase!.rpc("get_live_player_counts"),
+        supabase!.rpc("get_admin_dashboard")
       ]);
       if (!alive) return;
       if (profileResult.data) setProfile(profileResult.data as Profile);
       if (statsResult.data) setStats(statsResult.data as Stats);
       if (gamesResult.data) setGames(gamesResult.data as Game[]);
       if (countsResult.data?.[0]) setCounts(countsResult.data[0] as Counts);
+      setIsAdmin(!adminResult.error && Boolean(adminResult.data));
       if (profileResult.error) setMessage("Your profile could not be loaded: " + profileResult.error.message);
       setLoading(false);
     };
@@ -112,7 +115,7 @@ export default function PlayerDashboard() {
     <main className="dashboard-shell">
       <nav className="nav dashboard-nav">
         <Link className="brand" href="/">♞ CHESS LEGENDS</Link>
-        <div className="nav-links"><Link className="nav-link" href="/players">PLAYERS</Link><Link className="nav-link" href="/friends">FRIENDS</Link><Link className="nav-link" href="/admin">ADMIN</Link><button className="dashboard-signout" onClick={signOut}>SIGN OUT</button></div>
+        <div className="nav-links"><Link className="nav-link" href="/players">PLAYERS</Link><Link className="nav-link" href="/friends">FRIENDS</Link>{isAdmin && <Link className="nav-link" href="/admin">ADMIN</Link>}<button className="dashboard-signout" onClick={signOut}>SIGN OUT</button></div>
       </nav>
       <section className="dashboard-hero">
         <div className="dashboard-greeting">
