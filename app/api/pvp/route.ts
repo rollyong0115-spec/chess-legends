@@ -107,7 +107,7 @@ export async function POST(request: NextRequest) {
     if (action === "cancel") {
       const challengeId = String(body.challenge_id || "");
       const { data: canceled, error: cancelError } = await admin.from("challenges")
-        .update({ status: "canceled" })
+        .update({ status: "cancelled" })
         .eq("id", challengeId).eq("challenger_id", user.id).eq("status", "pending")
         .gt("expires_at", new Date().toISOString())
         .select("id").maybeSingle();
