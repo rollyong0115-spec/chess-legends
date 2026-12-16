@@ -73,6 +73,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const origin = request.headers.get("origin");
+    if (origin && origin !== request.nextUrl.origin) return jsonError("Cross-site request blocked.", 403);
     const { user, admin } = await clients();
     const body = await request.json();
     const action = String(body.action || "");
@@ -112,7 +114,7 @@ export async function POST(request: NextRequest) {
       }
       const clock = TIME_CONTROLS[challenge.time_control];
       if (!clock) return jsonError("This challenge uses an unsupported time control.");
-      const { data: gameId, error: acceptError } = await admin.schema("private").rpc("accept_chess_challenge", {
+      const { data: gameId, error: acceptError } = await admin.rpc("accept_chess_challenge", {
         p_challenge_id: challengeId, p_actor_id: user.id, p_initial_fen: INITIAL_FEN,
         p_initial_clock_ms: clock.ms, p_increment_ms: clock.increment,
       });
@@ -168,7 +170,7 @@ export async function POST(request: NextRequest) {
         chess.isThreefoldRepetition() ? "threefold_repetition" :
         chess.isInsufficientMaterial() ? "insufficient_material" :
         chess.isDraw() ? "draw" : null;
-      const { data: version, error: moveError } = await admin.schema("private").rpc("commit_chess_move", {
+      const { data: version, error: moveError } = await admin.rpc("commit_chess_move", {
         p_game_id: gameId, p_actor_id: user.id, p_expected_version: expectedVersion,
         p_expected_ply: Number(game.ply_count), p_san: move.san,
         p_uci: from + to + (move.promotion || ""), p_fen_after: chess.fen(), p_pgn: pgn,
@@ -180,7 +182,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "resign") {
-      const { error } = await admin.schema("private").rpc("resign_chess_game", { p_game_id: String(body.game_id || ""), p_actor_id: user.id });
+      const { error } = await admin.rpc("resign_chess_game", { p_game_id: String(body.game_id || ""), p_actor_id: user.id });
       if (error) return jsonError(error.message, 409);
       return NextResponse.json({ ok: true });
     }
