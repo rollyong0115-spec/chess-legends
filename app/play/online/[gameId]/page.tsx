@@ -204,7 +204,7 @@ export default function OnlineGamePage() {
                   const black = state.moves[index * 2 + 1];
                   return <div className="arena-move-row" key={index}><small>{index + 1}.</small><span>{white?.san || "—"}</span><span>{black?.san || ""}</span></div>;
                 })}</div>
-                {!state.moves.length && <p className="arena-empty">The game begins with White's first move.</p>}
+                {!state.moves.length && <p className="arena-empty">The game begins with White&apos;s first move.</p>}
               </section>}
               {sideTab === "chat" && <section className="arena-tab-content arena-chat-placeholder"><div className="section-kicker">MATCH CHAT</div><p>In-game chat is not connected yet. Your clan chat and direct messages remain available in Community.</p><Link href="/friends">OPEN MESSAGES ↗</Link></section>}
               {sideTab === "info" && <section className="arena-tab-content">
