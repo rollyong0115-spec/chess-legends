@@ -483,3 +483,6 @@ a.dashboard-action:hover{border-color:var(--gold);transform:translateY(-3px)}
 .clan-invite-actions{display:flex;gap:8px;flex-wrap:wrap}
 .clan-invite-actions button{padding:10px 14px;font-size:9px}
 @media(max-width:600px){.clan-chat-panel .messages-compose{flex-direction:column}.clan-chat-panel .messages-compose button{width:100%;min-height:44px}.clan-invite-row{align-items:flex-start;flex-direction:column}}
+
+.public-profile-actions{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+.public-profile-actions .primary,.public-profile-actions .secondary-button{display:inline-flex;align-items:center;justify-content:center;padding:12px 16px;font-size:10px;letter-spacing:1px}
