@@ -47,8 +47,8 @@ export async function GET(request: NextRequest) {
     const { user, admin } = await clients();
     const view = request.nextUrl.searchParams.get("view") || "challenges";
     if (view === "challenges") {
-      const { data, error } = await admin.from("challenges").select("id,challenger_id,challenged_id,status,time_control,rated,created_at,expires_at")
-        .or(`challenger_id.eq.${user.id},challenged_id.eq.${user.id}`).eq("status", "pending").order("created_at", { ascending: false }).limit(50);
+      const { data, error } = await admin.from("challenges").select("id,challenger_id,challenged_id,status,time_control,rated,created_at,expires_at,game_id")
+        .or(`challenger_id.eq.${user.id},challenged_id.eq.${user.id}`).in("status", ["pending", "accepted"]).order("created_at", { ascending: false }).limit(50);
       if (error) return jsonError("Could not load challenges.", 500);
       const ids = [...new Set((data || []).map((c) => c.challenger_id === user.id ? c.challenged_id : c.challenger_id))];
       const { data: profiles } = ids.length ? await admin.from("profiles").select("id,username,display_name,avatar_url").in("id", ids) : { data: [] };
