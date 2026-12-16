@@ -44,6 +44,7 @@ export default function ClansPage() {
   async function createClan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase || !user) return;
+    if (myMemberships.length) { setNotice("You already belong to a clan. Leave your current clan before creating another."); return; }
     const cleanName = name.trim();
     const cleanTag = tag.trim().toUpperCase();
     if (cleanName.length < 3 || cleanName.length > 30 || !/^[A-Z0-9]{2,6}$/.test(cleanTag)) {
@@ -118,7 +119,7 @@ export default function ClansPage() {
             <label>CLAN NAME<input value={name} onChange={(event) => setName(event.target.value)} minLength={3} maxLength={30} required placeholder="e.g. Knights of Manila" /></label>
             <label>CLAN TAG<input value={tag} onChange={(event) => setTag(event.target.value.toUpperCase())} minLength={2} maxLength={6} required placeholder="e.g. KNGHT" /></label>
             <label>DESCRIPTION (OPTIONAL)<textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={240} rows={3} placeholder="What is your clan about?" /></label>
-            <button className="submit" type="submit" disabled={busy}> {busy ? "PLEASE WAIT…" : "CREATE CLAN — FREE ↗"} </button>
+            <button className="submit" type="submit" disabled={busy || myMemberships.length > 0}> {myMemberships.length > 0 ? "YOU ALREADY HAVE A CLAN" : busy ? "PLEASE WAIT…" : "CREATE CLAN — FREE ↗"} </button>
             <p className="clan-note">After creation, you may see an optional way to support Chess Legends. No donation is required to create or join a clan.</p>
           </form>
           {notice && <p className="feedback-success" role="status">{notice}</p>}
