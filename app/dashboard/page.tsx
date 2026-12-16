@@ -58,7 +58,7 @@ export default function PlayerDashboard() {
         return;
       }
 
-      const [profileResult, statsResult, gamesResult, countsResult] = await Promise.all([
+      const [profileResult, statsResult, gamesResult, countsResult, adminResult] = await Promise.all([
         supabase!.from("profiles").select("username,display_name,avatar_url,bio,chess_title,country").eq("id", currentUser.id).maybeSingle(),
         supabase!.from("player_stats").select("rating,wins,losses,draws,games_played").eq("user_id", currentUser.id).maybeSingle(),
         supabase!.from("games").select("id,white_player_id,black_player_id,status,result,time_control,started_at,completed_at").or("white_player_id.eq." + currentUser.id + ",black_player_id.eq." + currentUser.id).order("started_at", { ascending: false }).limit(6),
