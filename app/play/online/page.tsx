@@ -50,8 +50,17 @@ export default function OnlineLobbyPage() {
       const response = await fetch("/api/pvp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "respond", challenge_id: challenge.id, accept }) });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Could not answer challenge.");
-      if (accept && payload.game_id) window.location.href = "/play/online/" + payload.game_id;
-      else { setNotice("Challenge declined."); await load(); }
+      if (accept) {
+        if (typeof payload.game_id === "string" && /^[0-9a-f-]{36}$/i.test(payload.game_id)) {
+          window.location.assign("/play/online/" + encodeURIComponent(payload.game_id));
+          return;
+        }
+        setNotice(payload.error || "Challenge accepted, but the match link is missing. Refresh your invitations.");
+        await load();
+      } else {
+        setNotice("Challenge declined.");
+        await load();
+      }
     } catch (error) { setNotice(error instanceof Error ? error.message : "Something went wrong."); }
     finally { setBusy(false); }
   }
