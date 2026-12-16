@@ -133,7 +133,8 @@ export default function PublicPlayerProfile() {
                 </div>
               </div>
             </div>
-            {viewer && viewer.id !== profile.id && <div className="public-profile-actions">{isFriend ? <Link className="primary" href={"/messages?to=" + profile.id}>MESSAGE PLAYER ↗</Link> : <Link className="secondary-button" href="/friends">ADD FRIEND TO MESSAGE</Link>}</div>}\n            <p className="public-bio">{profile.bio || "This player is building their Chess Legends story."}</p>
+            {viewer && viewer.id !== profile.id && <div className="public-profile-actions">{isFriend ? <Link className="primary" href={"/messages?to=" + profile.id}>MESSAGE PLAYER ↗</Link> : <Link className="secondary-button" href="/friends">ADD FRIEND TO MESSAGE</Link>}</div>}
+            <p className="public-bio">{profile.bio || "This player is building their Chess Legends story."}</p>
             <div className="profile-details">
               {profile.favorite_opening ? <div><small>FAVORITE OPENING</small><strong>{profile.favorite_opening}</strong></div> : null}
               {profile.website_url ? <div><small>WEBSITE</small><strong><a href={profile.website_url} target="_blank" rel="noreferrer">{profile.website_url}</a></strong></div> : null}
