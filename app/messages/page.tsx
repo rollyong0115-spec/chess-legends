@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 
@@ -11,6 +11,8 @@ type Message = { id: string; sender_id: string; recipient_id: string; body: stri
 
 export default function MessagesPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const requestedRecipient = searchParams.get("to") || "";
   const [user, setUser] = useState<User | null>(null);
   const [friends, setFriends] = useState<Friend[]>([]);
   const [selected, setSelected] = useState("");
@@ -51,14 +53,14 @@ export default function MessagesPage() {
         if (profileError) setNotice(profileError.message);
         if (alive && profiles) {
           setFriends(profiles as Friend[]);
-          setSelected((current) => current || profiles[0]?.id || "");
+          setSelected((current) => (requestedRecipient && ids.includes(requestedRecipient) ? requestedRecipient : current || profiles[0]?.id || ""));
         }
       }
       if (alive) setLoading(false);
     };
     void init();
     return () => { alive = false; };
-  }, [router]);
+  }, [router, requestedRecipient]);
 
   useEffect(() => {
     if (!supabase || !user || !selected) { setMessages([]); return; }
