@@ -551,12 +551,7 @@ export default function PracticePage() {
             <button onClick={restart}>NEW GAME</button>
           </div>
           <p className="practice-notice" aria-live="polite">{notice}</p>
-          <section className="practice-coach" aria-live="polite">
-            <div className="practice-coach-heading"><div><div className="section-kicker">CHESS LEGENDS COACH</div><h3>NEED A <em>HINT?</em></h3></div><span aria-hidden="true">♟</span></div>
-            <p>Get a legal move suggestion and a simple explanation. Use it to learn—not just to copy.</p>
-            <button type="button" onClick={requestCoachHint} disabled={finished || thinking || coachLoading || (aiEnabled && turn !== humanSide)}>{coachLoading ? "THINKING…" : "SHOW ME A HINT"}</button>
-            {coachHint && <div className="practice-coach-answer"><strong>{coachHint.instruction}</strong><span>{coachHint.explanation}</span><small>Chess notation: {coachHint.san} · Move from {coachHint.from} to {coachHint.to}. Hint powered by the local practice engine; it is a learning suggestion, not a guaranteed best move.</small></div>}
-          </section>
+
           {finished && (
             <div className="practice-result">
               <strong>{flaggedSide ? "TIME EXPIRED" : game.current.isCheckmate() ? "CHECKMATE" : "GAME COMPLETE"}</strong>
@@ -566,6 +561,12 @@ export default function PracticePage() {
         </div>
 
         <aside className="practice-side">
+          <section className="practice-coach" aria-live="polite">
+            <div className="practice-coach-heading"><div><div className="section-kicker">CHESS LEGENDS COACH</div><h3>NEED A <em>HINT?</em></h3></div><span aria-hidden="true">♟</span></div>
+            <p>Get a legal move suggestion and a simple explanation. Use it to learn—not just to copy.</p>
+            <button type="button" onClick={requestCoachHint} disabled={finished || thinking || coachLoading || (aiEnabled && turn !== humanSide)}>{coachLoading ? "THINKING…" : "SHOW ME A HINT"}</button>
+            {coachHint && <div className="practice-coach-answer"><strong>{coachHint.instruction}</strong><span>{coachHint.explanation}</span><small>Chess notation: {coachHint.san} · Move from {coachHint.from} to {coachHint.to}. Hint powered by the local practice engine; it is a learning suggestion, not a guaranteed best move.</small></div>}
+          </section>
           <div className="practice-panel">
             <div className="section-kicker">YOUR TRAINING PARTNER</div>
             <h2>PLAY. LEARN. <em>IMPROVE.</em></h2>
