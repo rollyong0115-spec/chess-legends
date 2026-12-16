@@ -88,7 +88,13 @@ export async function POST(request: NextRequest) {
       if (opponentError) { console.error("[pvp] opponent lookup failed", { code: opponentError.code, message: opponentError.message, details: opponentError.details, hint: opponentError.hint }); return jsonError("Could not look up that player right now.", 500); }
       if (!opponent) return jsonError("Player not found. Check the exact username in their public profile.", 404);
       if (opponent.id === user.id) return jsonError("You cannot challenge yourself.");
-      const { data: existing } = await admin.from("challenges").select("id").eq("challenger_id", user.id).eq("challenged_id", opponent.id).eq("status", "pending").gt("expires_at", new Date().toISOString()).maybeSingle();
+      const now = new Date().toISOString();
+      await admin.from("challenges").update({ status: "expired" }).eq("status", "pending").lte("expires_at", now);
+      const { data: existing, error: existingError } = await admin.from("challenges").select("id")
+        .eq("status", "pending").gt("expires_at", now)
+        .or(`and(challenger_id.eq.${user.id},challenged_id.eq.${opponent.id}),and(challenger_id.eq.${opponent.id},challenged_id.eq.${user.id})`)
+        .limit(1).maybeSingle();
+      if (existingError) return jsonError("Could not check existing challenges. Please try again.", 500);
       if (existing) return jsonError("You already have a pending challenge with this player.");
       const { data, error } = await admin.from("challenges").insert({
         challenger_id: user.id, challenged_id: opponent.id, status: "pending",
@@ -96,6 +102,18 @@ export async function POST(request: NextRequest) {
       }).select("id").single();
       if (error) { console.error("[pvp] challenge insert failed", { code: error.code, message: error.message, details: error.details, hint: error.hint }); return jsonError("Could not send challenge.", 500); }
       return NextResponse.json({ ok: true, challenge_id: data.id });
+    }
+
+    if (action === "cancel") {
+      const challengeId = String(body.challenge_id || "");
+      const { data: canceled, error: cancelError } = await admin.from("challenges")
+        .update({ status: "canceled" })
+        .eq("id", challengeId).eq("challenger_id", user.id).eq("status", "pending")
+        .gt("expires_at", new Date().toISOString())
+        .select("id").maybeSingle();
+      if (cancelError) return jsonError("Could not cancel this challenge.", 500);
+      if (!canceled) return jsonError("This challenge is no longer pending or cannot be canceled.", 409);
+      return NextResponse.json({ ok: true, canceled: true });
     }
 
     if (action === "respond") {
