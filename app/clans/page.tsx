@@ -6,7 +6,8 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 
 type Clan = { id: string; name: string; tag: string; description: string | null; creator_id: string; created_at: string };
-type Membership = { clan_id: string; user_id: string; role: "leader" | "officer" | "member" };
+type Membership = { clan_id: string; user_id: string; role: "leader" | "vice_leader" | "officer" | "member" };
+type Invite = { id: string; clan_id: string; invited_by: string; created_at: string; clans: { name: string; tag: string } | null };
 
 export default function ClansPage() {
   const [user, setUser] = useState<User | null>(null);
@@ -18,6 +19,7 @@ export default function ClansPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [showSupport, setShowSupport] = useState(false);
+  const [invites, setInvites] = useState<Invite[]>([]);
 
   async function load() {
     if (!supabase) return;
@@ -29,6 +31,12 @@ export default function ClansPage() {
     ]);
     setClans((clanRows ?? []) as Clan[]);
     setMemberships((memberRows ?? []) as Membership[]);
+    if (auth.user) {
+      const { data: inviteRows } = await supabase.from("clan_invites")
+        .select("id,clan_id,invited_by,created_at,clans(name,tag)")
+        .eq("invited_user_id", auth.user.id).eq("status", "pending").order("created_at", { ascending: false });
+      setInvites((inviteRows ?? []) as unknown as Invite[]);
+    } else setInvites([]);
   }
 
   useEffect(() => { void load(); }, []);
@@ -70,6 +78,17 @@ export default function ClansPage() {
     else { setNotice("You joined the clan. Welcome aboard!"); await load(); }
   }
 
+  async function respondToInvite(inviteId: string, accept: boolean) {
+    if (!supabase || !user || busy) return;
+    setBusy(true); setNotice("");
+    const result = accept
+      ? await supabase.rpc("accept_clan_invite", { p_invite_id: inviteId })
+      : await supabase.from("clan_invites").update({ status: "declined", responded_at: new Date().toISOString() }).eq("id", inviteId);
+    setBusy(false);
+    if (result.error) setNotice(result.error.message);
+    else { setNotice(accept ? "Welcome to your new clan!" : "Invitation declined."); await load(); }
+  }
+
   async function leaveClan(clanId: string) {
     if (!supabase || !user) return;
     setBusy(true); setNotice("");
@@ -101,6 +120,7 @@ export default function ClansPage() {
           {notice && <p className="feedback-success" role="status">{notice}</p>}
           {showSupport && <div className="clan-support-prompt"><div><strong>Enjoying your new clan?</strong><p>You can optionally help keep Chess Legends growing. No pressure — your clan is already yours.</p></div><div className="clan-support-actions"><Link className="primary" href="/donate">SUPPORT CHESS LEGENDS ↗</Link><button type="button" className="text-button" onClick={() => setShowSupport(false)}>Maybe later</button></div></div>}
         </>}
+        {invites.length > 0 && <section className="clan-invites-panel"><div className="section-kicker">YOU HAVE BEEN INVITED</div><h2>CLAN <em>INVITATIONS.</em></h2>{invites.map((invite) => <article className="clan-invite-row" key={invite.id}><div><strong>{invite.clans?.name || "Chess Legends clan"}</strong><small>[{invite.clans?.tag || "CLAN"}] · Invitation pending</small></div><div className="clan-invite-actions"><button className="submit" disabled={busy || myMemberships.length > 0} onClick={() => void respondToInvite(invite.id, true)}>ACCEPT</button><button className="secondary-button" disabled={busy} onClick={() => void respondToInvite(invite.id, false)}>DECLINE</button></div></article>)}{myMemberships.length > 0 && <p className="clan-note">Leave your current clan before accepting another invitation.</p>}</section>}
         <div className="clan-list-heading"><div className="section-kicker">COMMUNITY TEAMS</div><h2>FIND YOUR <em>CLAN.</em></h2></div>
         {clans.length === 0 ? <div className="admin-lock"><h2>THE FIRST CLAN STARTS HERE.</h2><p>No clans have been created yet. Be the first to build one.</p></div> : <div className="clan-grid">
           {clans.map((clan) => {
@@ -110,7 +130,7 @@ export default function ClansPage() {
               <div className="clan-emblem">♜</div><span className="clan-tag">[{clan.tag}]</span>
               <h3>{clan.name}</h3><p>{clan.description || "A Chess Legends community clan."}</p>
               <div className="clan-card-meta"><span>{count} {count === 1 ? "PLAYER" : "PLAYERS"}</span><span>{mine?.role === "leader" ? "CLAN LEADER" : mine?.role === "officer" ? "OFFICER" : mine ? "MEMBER" : "OPEN"}</span></div>
-              {user && (mine ? <div className="clan-card-actions"><Link className="primary" href={`/clans/${clan.id}/chat`}>OPEN CLAN CHAT ↗</Link>{mine.role === "leader" ? <span className="clan-leader-note">You lead this clan</span> : <button className="secondary-button" disabled={busy} onClick={() => void leaveClan(clan.id)}>LEAVE CLAN</button>}</div> : <button className="submit" disabled={busy} onClick={() => void joinClan(clan.id)}>JOIN CLAN ↗</button>)}
+              {user && (mine ? <div className="clan-card-actions"><Link className="primary" href={`/clans/${clan.id}/chat`}>OPEN CLAN CHAT ↗</Link>{mine.role === "leader" ? <span className="clan-leader-note">You lead this clan</span> : <button className="secondary-button" disabled={busy} onClick={() => void leaveClan(clan.id)}>LEAVE CLAN</button>}</div> : <button className="submit" disabled={busy || myMemberships.length > 0} onClick={() => void joinClan(clan.id)}>{myMemberships.length > 0 ? "ALREADY IN A CLAN" : "JOIN CLAN ↗"}</button>)}
             </article>;
           })}
         </div>}
