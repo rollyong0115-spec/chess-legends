@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { Chess } from "chess.js";
+import { Chess, type Square } from "chess.js";
 import { Chessboard, type PieceDropHandlerArgs } from "react-chessboard";
 import { supabase } from "@/lib/supabase";
 
@@ -30,6 +30,8 @@ export default function OnlineGamePage() {
   const boardWrapRef = useRef<HTMLDivElement>(null);
   const timeoutCheckRef = useRef(false);
   const [isBoardFullscreen, setIsBoardFullscreen] = useState(false);
+  const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
+  const [sideTab, setSideTab] = useState<"moves" | "chat" | "info">("moves");
 
   const refresh = useCallback(async () => {
     const response = await fetch("/api/pvp?view=game&game_id=" + encodeURIComponent(gameId), { cache: "no-store" });
@@ -82,20 +84,47 @@ export default function OnlineGamePage() {
     void refresh().finally(() => { timeoutCheckRef.current = false; });
   }, [active, blackClock, chess, refresh, whiteClock]);
 
-  function onPieceDrop({ sourceSquare, targetSquare }: PieceDropHandlerArgs) {
-    if (!state || !targetSquare || !active || !isMyTurn || busy) return false;
+  async function submitMove(from: Square, to: Square) {
+    if (!state || !active || !isMyTurn || busy) return;
     setBusy(true);
-    void (async () => {
-      try {
-        const response = await fetch("/api/pvp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "move", game_id: gameId, from: sourceSquare, to: targetSquare, state_version: state.game.state_version }) });
-        const payload = await response.json();
-        if (!response.ok) setNotice(payload.error || "Move rejected.");
-        else setNotice("Played " + payload.san + ".");
-        await refresh();
-      } catch { setNotice("Connection lost. Your move was not confirmed."); await refresh(); }
-      finally { setBusy(false); }
-    })();
+    setSelectedSquare(null);
+    try {
+      const response = await fetch("/api/pvp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "move", game_id: gameId, from, to, state_version: state.game.state_version }) });
+      const payload = await response.json();
+      if (!response.ok) setNotice(payload.error || "Move rejected.");
+      else setNotice("Played " + payload.san + ".");
+      await refresh();
+    } catch { setNotice("Connection lost. Your move was not confirmed."); await refresh(); }
+    finally { setBusy(false); }
+  }
+
+  function onPieceDrop({ sourceSquare, targetSquare }: PieceDropHandlerArgs) {
+    if (!targetSquare || !state || !active || !isMyTurn || busy) return false;
+    const legal = chess.moves({ square: sourceSquare as Square, verbose: true }).some((move) => move.to === targetSquare);
+    if (!legal) return false;
+    void submitMove(sourceSquare as Square, targetSquare as Square);
     return true;
+  }
+
+  function onSquareClick({ square }: { square: string }) {
+    if (!state || !active || !isMyTurn || busy) return;
+    const clicked = square as Square;
+    if (selectedSquare) {
+      const targetMove = chess.moves({ square: selectedSquare, verbose: true }).find((move) => move.to === clicked);
+      if (targetMove) { void submitMove(selectedSquare, clicked); return; }
+    }
+    const piece = chess.get(clicked);
+    const ownColor = state.playerColor === "white" ? "w" : "b";
+    setSelectedSquare(piece?.color === ownColor ? clicked : null);
+  }
+
+  const legalTargets = selectedSquare ? chess.moves({ square: selectedSquare, verbose: true }) : [];
+  const squareStyles: Record<string, React.CSSProperties> = {};
+  if (selectedSquare) squareStyles[selectedSquare] = { boxShadow: "inset 0 0 0 4px rgba(215,181,109,.95)" };
+  for (const move of legalTargets) {
+    squareStyles[move.to] = move.captured
+      ? { boxShadow: "inset 0 0 0 5px rgba(35,25,15,.48), inset 0 0 0 8px rgba(215,181,109,.92)", borderRadius: "50%" }
+      : { backgroundImage: "radial-gradient(circle, rgba(35,25,15,.42) 0 17%, transparent 19%)" };
   }
 
   async function toggleBoardFullscreen() {
@@ -129,6 +158,8 @@ export default function OnlineGamePage() {
     animationDurationInMs: 140,
     boardStyle: { borderRadius: "3px", border: "5px solid #302719", boxShadow: "0 18px 55px rgba(0,0,0,.48)", overflow: "hidden" as const, width: "100%" },
     lightSquareStyle: { backgroundColor: "#eadcc4" },
+    squareStyles,
+    onSquareClick,
     darkSquareStyle: { backgroundColor: "#9b7656" },
     onPieceDrop,
   };
@@ -154,14 +185,43 @@ export default function OnlineGamePage() {
             </div>
           </section>
           <aside className="online-arena-sidebar">
+            <nav className="arena-top-tabs" aria-label="Online play navigation">
+              <Link className="active" href="/play/online"><span>◉</span> PLAY</Link>
+              <Link href="/play/online"><span>＋</span> NEW GAME</Link>
+              <Link href="/dashboard"><span>▤</span> GAMES</Link>
+              <Link href="/players"><span>♟</span> PLAYERS</Link>
+            </nav>
+            <div className="arena-panel">
+              <div className="arena-panel-tabs" role="tablist" aria-label="Match details">
+                <button type="button" role="tab" aria-selected={sideTab === "moves"} className={sideTab === "moves" ? "active" : ""} onClick={() => setSideTab("moves")}>MOVES</button>
+                <button type="button" role="tab" aria-selected={sideTab === "chat"} className={sideTab === "chat" ? "active" : ""} onClick={() => setSideTab("chat")}>CHAT</button>
+                <button type="button" role="tab" aria-selected={sideTab === "info"} className={sideTab === "info" ? "active" : ""} onClick={() => setSideTab("info")}>INFO</button>
+              </div>
+              {sideTab === "moves" && <section className="arena-tab-content">
+                <div className="section-kicker">MOVE LIST</div>
+                <div className="arena-move-table">{Array.from({ length: Math.ceil(state.moves.length / 2) }, (_, index) => {
+                  const white = state.moves[index * 2];
+                  const black = state.moves[index * 2 + 1];
+                  return <div className="arena-move-row" key={index}><small>{index + 1}.</small><span>{white?.san || "—"}</span><span>{black?.san || ""}</span></div>;
+                })}</div>
+                {!state.moves.length && <p className="arena-empty">The game begins with White's first move.</p>}
+              </section>}
+              {sideTab === "chat" && <section className="arena-tab-content arena-chat-placeholder"><div className="section-kicker">MATCH CHAT</div><p>In-game chat is not connected yet. Your clan chat and direct messages remain available in Community.</p><Link href="/friends">OPEN MESSAGES ↗</Link></section>}
+              {sideTab === "info" && <section className="arena-tab-content">
+                <div className="section-kicker">MATCH INFORMATION</div>
+                <dl className="arena-info-list"><div><dt>YOUR COLOR</dt><dd>{state.playerColor.toUpperCase()}</dd></div><div><dt>OPPONENT</dt><dd>{opponentName}</dd></div><div><dt>STATUS</dt><dd>{active ? (isMyTurn ? "YOUR TURN" : "OPPONENT'S TURN") : "COMPLETED"}</dd></div><div><dt>TIME CONTROL</dt><dd>{clockLabel(state.game.white_clock_ms)} start · +{Math.round(state.game.increment_ms / 1000)}s</dd></div></dl>
+              </section>}
+            </div>
             <div className="arena-status-card">
               <span className="section-kicker">MATCH STATUS</span>
               <strong>{!active ? "GAME OVER" : isMyTurn ? "YOUR MOVE" : "OPPONENT'S MOVE"}</strong>
               <p>{notice}</p>
-              <div className="arena-status-meta"><span>TIME CONTROL</span><b>{state.game.increment_ms ? `+ ${Math.round(state.game.increment_ms / 1000)} SEC INCREMENT` : "STANDARD CLOCK"}</b></div>
             </div>
-            <section className="online-move-list arena-move-list"><div className="section-kicker">MOVE HISTORY</div><div className="arena-moves">{state.moves.length ? state.moves.map((move) => <span key={move.ply}><small>{Math.ceil(move.ply / 2)}.</small> {move.san}</span>) : <p>The opening move is waiting. Make your move!</p>}</div></section>
-            <div className="online-game-actions arena-actions">{active && <button className="button secondary" disabled={busy} onClick={() => void resign()}>RESIGN</button>}<Link className="button primary" href="/play/online">BACK TO LOBBY</Link></div>
+            <div className="online-game-actions arena-actions">
+              {active && <button className="button secondary" disabled={busy} onClick={() => setNotice("Draw offers are not available yet. We're adding server-verified draw agreements next.")}>½ OFFER DRAW</button>}
+              {active && <button className="button secondary" disabled={busy} onClick={() => void resign()}>⚑ RESIGN</button>}
+              <Link className="button primary" href="/play/online">NEW MATCH</Link>
+            </div>
             {!active && <p className="online-result">Result: {state.game.result || "—"} · {state.game.termination || "completed"}</p>}
           </aside>
         </div>
