@@ -58,18 +58,20 @@ export default function OnlineGamePage() {
   const whiteClock = state?.game.white_clock_ms == null ? null : Number(state.game.white_clock_ms) - (active && chess.turn() === "w" && state.game.last_move_at ? tick - new Date(state.game.last_move_at).getTime() : 0);
   const blackClock = state?.game.black_clock_ms == null ? null : Number(state.game.black_clock_ms) - (active && chess.turn() === "b" && state.game.last_move_at ? tick - new Date(state.game.last_move_at).getTime() : 0);
 
-  async function onPieceDrop({ sourceSquare, targetSquare }: PieceDropHandlerArgs) {
+  function onPieceDrop({ sourceSquare, targetSquare }: PieceDropHandlerArgs) {
     if (!state || !targetSquare || !active || !isMyTurn || busy) return false;
     setBusy(true);
-    try {
-      const response = await fetch("/api/pvp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "move", game_id: gameId, from: sourceSquare, to: targetSquare, state_version: state.game.state_version }) });
-      const payload = await response.json();
-      if (!response.ok) { setNotice(payload.error || "Move rejected."); await refresh(); return false; }
-      setNotice("Played " + payload.san + ".");
-      await refresh();
-      return true;
-    } catch { setNotice("Connection lost. Your move was not confirmed."); return false; }
-    finally { setBusy(false); }
+    void (async () => {
+      try {
+        const response = await fetch("/api/pvp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "move", game_id: gameId, from: sourceSquare, to: targetSquare, state_version: state.game.state_version }) });
+        const payload = await response.json();
+        if (!response.ok) setNotice(payload.error || "Move rejected.");
+        else setNotice("Played " + payload.san + ".");
+        await refresh();
+      } catch { setNotice("Connection lost. Your move was not confirmed."); await refresh(); }
+      finally { setBusy(false); }
+    })();
+    return true;
   }
 
   async function resign() {
