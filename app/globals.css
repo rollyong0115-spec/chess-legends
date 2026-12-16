@@ -562,3 +562,26 @@ a.dashboard-action:hover{border-color:var(--gold);transform:translateY(-3px)}
 .online-board-wrap:fullscreen > * { width:100%; max-width:100%; }
 @media(min-width:1200px) { .online-board-wrap { width:min(100%, 1040px); } }
 @media(max-width:760px) { .online-game-page { padding:42px 12px 65px; } .online-game-page > .online-board-toolbar,.online-game-opponents,.online-game-status,.online-game-actions,.online-move-list,.online-result { width:100%; } .online-game-opponents { padding:13px 12px; gap:10px; } .online-game-opponents strong { font-size:1rem; } .online-game-opponents b { font-size:1.15rem; } .online-board-wrap:fullscreen { width:100%; padding:12px; } }
+
+
+/* Keep live PvP compact on normal screens; fullscreen remains available on demand. */
+.online-game-page { max-width: 900px; }
+.online-game-page > .online-board-toolbar,
+.online-game-opponents,
+.online-game-status,
+.online-game-actions,
+.online-move-list,
+.online-result { width: min(100%, 680px); }
+.online-board-wrap { width: min(100%, 680px); max-width: 680px; }
+.online-board-wrap > * { width: 100%; max-width: 100%; }
+.online-board-wrap:fullscreen { width: min(94vmin, 900px); max-width: none; }
+@media (max-width: 760px) {
+  .online-game-page { max-width: 100%; padding: 38px 12px 60px; }
+  .online-game-page > .online-board-toolbar,
+  .online-game-opponents,
+  .online-game-status,
+  .online-game-actions,
+  .online-move-list,
+  .online-result,
+  .online-board-wrap { width: 100%; max-width: 100%; }
+}
