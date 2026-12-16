@@ -32,7 +32,9 @@ export default function PublicPlayerProfile() {
   const username = decodeURIComponent(params.username);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [viewer, setViewer] = useState<User | null>(null);
-  const [isFriend, setIsFriend] = useState(false);
+  const [friendState, setFriendState] = useState<"none" | "outgoing" | "incoming" | "accepted">("none");
+  const [friendBusy, setFriendBusy] = useState(false);
+  const [actionNotice, setActionNotice] = useState("");
   const [games, setGames] = useState<Game[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -45,6 +47,9 @@ export default function PublicPlayerProfile() {
     }
     let alive = true;
     const load = async () => {
+      const { data: authData } = await supabase!.auth.getUser();
+      if (!alive) return;
+      setViewer(authData.user);
       const result = await supabase!.from("profiles")
         .select("id,username,display_name,avatar_url,bio,country,website_url,favorite_opening,chess_title,created_at")
         .ilike("username", username)
@@ -57,6 +62,16 @@ export default function PublicPlayerProfile() {
       }
       const player = result.data as Profile;
       setProfile(player);
+      if (authData.user && authData.user.id !== player.id) {
+        const { data: relations } = await supabase!.from("friend_requests")
+          .select("sender_id,recipient_id,status")
+          .or(`and(sender_id.eq.${authData.user.id},recipient_id.eq.${player.id}),and(sender_id.eq.${player.id},recipient_id.eq.${authData.user.id})`)
+          .order("created_at", { ascending: false }).limit(1);
+        if (alive && relations?.[0]) {
+          const relation = relations[0];
+          setFriendState(relation.status === "accepted" ? "accepted" : relation.sender_id === authData.user.id ? "outgoing" : "incoming");
+        }
+      }
       const history = await supabase!.from("games")
         .select("id,white_player_id,black_player_id,result,completed_at,time_control")
         .eq("status", "completed")
@@ -69,6 +84,15 @@ export default function PublicPlayerProfile() {
     void load();
     return () => { alive = false; };
   }, [username]);
+
+  async function addFriend() {
+    if (!supabase || !viewer || !profile || friendBusy || friendState !== "none") return;
+    setFriendBusy(true); setActionNotice("");
+    const { error: requestError } = await supabase.from("friend_requests").insert({ sender_id: viewer.id, recipient_id: profile.id });
+    if (requestError) setActionNotice(requestError.code === "23505" ? "A request or friendship already exists." : requestError.message);
+    else { setFriendState("outgoing"); setActionNotice("Friend request sent."); }
+    setFriendBusy(false);
+  }
 
   const wins = games.filter((game) =>
     (game.white_player_id === profile?.id && game.result === "1-0") ||
@@ -133,7 +157,8 @@ export default function PublicPlayerProfile() {
                 </div>
               </div>
             </div>
-            {viewer && viewer.id !== profile.id && <div className="public-profile-actions">{isFriend ? <Link className="primary" href={"/messages?to=" + profile.id}>MESSAGE PLAYER ↗</Link> : <Link className="secondary-button" href="/friends">ADD FRIEND TO MESSAGE</Link>}</div>}
+            {viewer && viewer.id !== profile.id && <div className="public-profile-actions">{friendState === "accepted" ? <Link className="primary" href={"/messages?to=" + profile.id}>MESSAGE PLAYER ↗</Link> : friendState === "none" ? <button className="secondary-button" disabled={friendBusy} onClick={() => void addFriend()}>{friendBusy ? "SENDING…" : "ADD FRIEND ↗"}</button> : <Link className="secondary-button" href="/friends">{friendState === "incoming" ? "RESPOND TO FRIEND REQUEST ↗" : "REQUEST SENT · VIEW FRIENDS"}</Link>}</div>}
+            {actionNotice && <p className="dashboard-message" role="status">{actionNotice}</p>}
             <p className="public-bio">{profile.bio || "This player is building their Chess Legends story."}</p>
             <div className="profile-details">
               {profile.favorite_opening ? <div><small>FAVORITE OPENING</small><strong>{profile.favorite_opening}</strong></div> : null}
