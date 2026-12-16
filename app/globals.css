@@ -464,3 +464,22 @@ a.dashboard-action:hover{border-color:var(--gold);transform:translateY(-3px)}
 .clan-chat-access-note{margin-top:20px;padding-top:15px;border-top:1px solid var(--line)}
 @media(max-width:850px){.clan-chat-layout{grid-template-columns:1fr}.clan-chat-side{order:-1}}
 @media(max-width:620px){.clan-chat-wrap{padding:45px 4% 65px}.clan-chat-history{min-height:320px;padding:14px}.clan-chat-side{padding:15px}.clan-chat-header{padding:15px}}
+
+/* Clan chat composer and member invitations */
+.clan-chat-panel .messages-compose{display:flex!important;align-items:stretch;gap:10px;padding:16px;min-width:0}
+.clan-chat-panel .messages-compose textarea{display:block!important;flex:1 1 auto!important;width:100%!important;min-width:0!important;min-height:54px;max-height:180px;resize:vertical;box-sizing:border-box;line-height:1.6}
+.clan-chat-panel .messages-compose button{flex:0 0 auto;width:auto;min-width:105px;align-self:stretch;padding:12px 18px}
+.clan-invite-form{display:grid;gap:10px;margin:22px 0;padding:16px;background:#0c0f13;border:1px solid var(--line)}
+.clan-invite-form label{display:grid;gap:8px;color:var(--muted);font-size:9px;letter-spacing:1px}
+.clan-invite-form input{width:100%;padding:12px;background:#090b0e;border:1px solid #51432a;color:#f4f1e9;font:12px 'DM Sans';box-sizing:border-box}
+.clan-invite-form button{width:100%;padding:12px}
+.clan-invite-form p{margin:0;color:var(--muted);font-size:10px;line-height:1.6}
+.clan-invites-panel{max-width:760px;margin:35px 0;padding:24px;background:var(--panel);border:1px solid #695632}
+.clan-invites-panel h2{font-size:clamp(25px,4vw,36px);margin:12px 0 18px}
+.clan-invite-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 0;border-top:1px solid var(--line)}
+.clan-invite-row>div:first-child{display:grid;gap:6px}
+.clan-invite-row strong{font:18px 'Playfair Display'}
+.clan-invite-row small{color:var(--muted);font-size:10px}
+.clan-invite-actions{display:flex;gap:8px;flex-wrap:wrap}
+.clan-invite-actions button{padding:10px 14px;font-size:9px}
+@media(max-width:600px){.clan-chat-panel .messages-compose{flex-direction:column}.clan-chat-panel .messages-compose button{width:100%;min-height:44px}.clan-invite-row{align-items:flex-start;flex-direction:column}}
