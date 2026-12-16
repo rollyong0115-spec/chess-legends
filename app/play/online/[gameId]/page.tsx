@@ -40,6 +40,12 @@ export default function OnlineGamePage() {
 
   useEffect(() => { void refresh(); const timer = window.setInterval(() => void refresh(), 5000); return () => window.clearInterval(timer); }, [refresh]);
   useEffect(() => {
+    const handleFullscreenChange = () => setIsBoardFullscreen(document.fullscreenElement === boardWrapRef.current);
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  }, []);
+
+  useEffect(() => {
     const timer = window.setInterval(() => setTick(Date.now()), 250);
     return () => window.clearInterval(timer);
   }, []);
@@ -77,7 +83,18 @@ export default function OnlineGamePage() {
     return true;
   }
 
-  async function toggleBoardFullscreen() {\n    const boardElement = boardWrapRef.current;\n    if (!boardElement) return;\n    try {\n      if (document.fullscreenElement === boardElement) await document.exitFullscreen();\n      else await boardElement.requestFullscreen();\n    } catch {\n      setNotice("Full-screen mode is unavailable in this browser. You can still use the larger board.");\n    }\n  }\n\n  async function resign() {
+  async function toggleBoardFullscreen() {
+    const boardElement = boardWrapRef.current;
+    if (!boardElement) return;
+    try {
+      if (document.fullscreenElement === boardElement) await document.exitFullscreen();
+      else await boardElement.requestFullscreen();
+    } catch {
+      setNotice("Full-screen mode is unavailable in this browser. You can still use the larger board.");
+    }
+  }
+
+  async function resign() {
     if (!window.confirm("Resign this game?")) return;
     setBusy(true);
     const response = await fetch("/api/pvp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "resign", game_id: gameId }) });
