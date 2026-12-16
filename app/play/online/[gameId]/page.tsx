@@ -42,12 +42,13 @@ export default function OnlineGamePage() {
     return () => window.clearInterval(timer);
   }, []);
   useEffect(() => {
-    if (!supabase) return;
-    const channel = supabase.channel("pvp-game-" + gameId)
+    const client = supabase;
+    if (!client) return;
+    const channel = client.channel("pvp-game-" + gameId)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "games", filter: "id=eq." + gameId }, () => void refresh())
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "game_moves", filter: "game_id=eq." + gameId }, () => void refresh())
       .subscribe();
-    return () => { void supabase.removeChannel(channel); };
+    return () => { void client.removeChannel(channel); };
   }, [gameId, refresh]);
 
   const chess = useMemo(() => {
