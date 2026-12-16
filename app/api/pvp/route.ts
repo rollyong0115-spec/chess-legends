@@ -29,7 +29,7 @@ async function clients() {
   const userClient = createServerClient(SUPABASE_URL, PUBLIC_KEY, {
     cookies: {
       getAll() { return cookieStore.getAll(); },
-      setAll(values) {
+      setAll(values: { name: string; value: string; options?: Parameters<typeof cookieStore.set>[2] }[]) {
         try { values.forEach(({ name, value, options }) => cookieStore.set(name, value, options)); } catch { /* Server component cookie writes may be unavailable. */ }
       },
     },
