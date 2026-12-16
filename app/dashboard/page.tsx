@@ -140,6 +140,7 @@ export default function PlayerDashboard() {
       <section className="dashboard-section">
         <div className="dashboard-section-heading"><div><div className="section-kicker">MAKE YOUR MOVE</div><h2>QUICK <em>ACTIONS.</em></h2></div></div>
         <div className="dashboard-actions">
+          <Link href="/notifications" className="dashboard-action"><span className="action-symbol">♢</span><strong>Notifications</strong><small>Friend requests, clan invites, challenges and messages.</small><b>OPEN INBOX ↗</b></Link>
           <Link href="/players" className="dashboard-action"><span className="action-symbol">♟</span><strong>Find Players</strong><small>Discover rivals and community members.</small><b>EXPLORE PLAYERS ↗</b></Link>
           <Link href="/clans" className="dashboard-action"><span className="action-symbol">♜</span><strong>Clans</strong><small>Create a free clan or join a team of fellow players.</small><b>EXPLORE CLANS ↗</b></Link>
           <Link href="/#account" className="dashboard-action"><span className="action-symbol">✦</span><strong>My Profile</strong><small>Update your identity and player details.</small><b>MANAGE PROFILE ↗</b></Link>
