@@ -29,8 +29,8 @@ async function clients() {
   const userClient = createServerClient(SUPABASE_URL, PUBLIC_KEY, {
     cookies: {
       getAll() { return cookieStore.getAll(); },
-      setAll(values: { name: string; value: string; options?: Parameters<typeof cookieStore.set>[2] }[]) {
-        try { values.forEach(({ name, value, options }) => cookieStore.set(name, value, options)); } catch { /* Server component cookie writes may be unavailable. */ }
+      setAll(values: { name: string; value: string; options: unknown }[]) {
+        try { values.forEach(({ name, value, options }) => cookieStore.set(name, value, options as Parameters<typeof cookieStore.set>[2])); } catch { /* Server component cookie writes may be unavailable. */ }
       },
     },
   });
@@ -151,7 +151,7 @@ export async function POST(request: NextRequest) {
           return jsonError("Your clock has expired.", 409);
         }
       }
-      let move;
+      let move: ReturnType<Chess["move"]>;
       try { move = chess.move({ from, to, promotion }); } catch { return jsonError("That is not a legal chess move."); }
       if (!move) return jsonError("That is not a legal chess move.");
       if (whiteClock !== null && blackClock !== null) {
