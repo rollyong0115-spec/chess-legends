@@ -101,7 +101,7 @@ export default function OnlineGamePage() {
       <div className="section-kicker">CHESS LEGENDS · LIVE PVP</div>
       <h1>THE <em>ARENA.</em></h1>
       {state ? <>
-        <div className="online-game-opponents"><div><small>WHITE</small><strong>{state.game.white_player_id === state.game.white_player_id ? (state.playerColor === "white" ? "YOU" : state.opponent?.display_name || state.opponent?.username || "OPPONENT") : "WHITE"}</strong><b>{clockLabel(whiteClock)}</b></div><span>VS</span><div><small>BLACK</small><strong>{state.playerColor === "black" ? "YOU" : state.opponent?.display_name || state.opponent?.username || "OPPONENT"}</strong><b>{clockLabel(blackClock)}</b></div></div>
+        <div className="online-game-opponents"><div><small>WHITE</small><strong>{state.playerColor === "white" ? "YOU" : state.opponent?.display_name || state.opponent?.username || "OPPONENT"}</strong><b>{clockLabel(whiteClock)}</b></div><span>VS</span><div><small>BLACK</small><strong>{state.playerColor === "black" ? "YOU" : state.opponent?.display_name || state.opponent?.username || "OPPONENT"}</strong><b>{clockLabel(blackClock)}</b></div></div>
         <div className="online-board-wrap"><Chessboard options={options} /></div>
         <div className="online-game-status" aria-live="polite">{active ? (isMyTurn ? "YOUR TURN" : "OPPONENT'S TURN") : "MATCH FINISHED"} · {notice}</div>
         <div className="online-game-actions">{active && <button className="button secondary" disabled={busy} onClick={() => void resign()}>RESIGN</button>}<Link className="button primary" href="/play/online">BACK TO LOBBY</Link></div>
