@@ -52,12 +52,6 @@ export default function OnlineGamePage() {
   }, []);
 
   useEffect(() => {
-    const runningClock = chess.turn() === "w" ? whiteClock : blackClock;
-    if (!active || runningClock === null || runningClock > 0 || timeoutCheckRef.current) return;
-    timeoutCheckRef.current = true;
-    void refresh().finally(() => { timeoutCheckRef.current = false; });
-  }, [active, blackClock, chess, refresh, whiteClock]);
-  useEffect(() => {
     const client = supabase;
     if (!client) return;
     const channel = client.channel("pvp-game-" + gameId)
@@ -80,6 +74,13 @@ export default function OnlineGamePage() {
   const opponentInitial = opponentName.slice(0, 1).toUpperCase();
   const isMyClockRunning = Boolean(active && isMyTurn);
   const isOpponentClockRunning = Boolean(active && !isMyTurn);
+
+  useEffect(() => {
+    const runningClock = chess.turn() === "w" ? whiteClock : blackClock;
+    if (!active || runningClock === null || runningClock > 0 || timeoutCheckRef.current) return;
+    timeoutCheckRef.current = true;
+    void refresh().finally(() => { timeoutCheckRef.current = false; });
+  }, [active, blackClock, chess, refresh, whiteClock]);
 
   function onPieceDrop({ sourceSquare, targetSquare }: PieceDropHandlerArgs) {
     if (!state || !targetSquare || !active || !isMyTurn || busy) return false;
