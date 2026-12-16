@@ -133,6 +133,8 @@ export default function ClanChatPage() {
     const { data: target, error: lookupError } = await supabase.from("profiles").select("id,username").ilike("username", username).maybeSingle();
     if (lookupError || !target) { setNotice("We couldn’t find that username."); setBusy(false); return; }
     if (target.id === user.id) { setNotice("You can’t invite yourself."); setBusy(false); return; }
+    const { data: existingMembership } = await supabase.from("clan_members").select("clan_id").eq("user_id", target.id).maybeSingle();
+    if (existingMembership) { setNotice("That player is already in a clan and must leave it before joining yours."); setBusy(false); return; }
     const { error } = await supabase.from("clan_invites").insert({ clan_id: clanId, invited_user_id: target.id, invited_by: user.id });
     setBusy(false);
     if (error) setNotice(error.code === "23505" ? "There is already a pending invitation for this player." : error.message);
