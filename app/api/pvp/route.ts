@@ -119,7 +119,17 @@ export async function POST(request: NextRequest) {
         p_challenge_id: challengeId, p_actor_id: user.id, p_initial_fen: INITIAL_FEN,
         p_initial_clock_ms: clock.ms, p_increment_ms: clock.increment,
       });
-      if (acceptError) return jsonError(acceptError.message, 409);
+      if (acceptError) {
+        console.error("[pvp] challenge acceptance failed", {
+          code: acceptError.code, message: acceptError.message,
+          details: acceptError.details, hint: acceptError.hint,
+        });
+        return jsonError("Could not start the match. Refresh the lobby and try again.", 409);
+      }
+      if (typeof gameId !== "string" || !/^[0-9a-f-]{36}$/i.test(gameId)) {
+        console.error("[pvp] challenge acceptance returned an invalid game id", { gameId });
+        return jsonError("The challenge was accepted, but the match link could not be created. Refresh your invitations.", 500);
+      }
       return NextResponse.json({ ok: true, game_id: gameId });
     }
 
