@@ -700,3 +700,39 @@ a.dashboard-action:hover{border-color:var(--gold);transform:translateY(-3px)}
 .christmas-snow-toggle:hover{border-color:#d7b56d;color:#fff}
 @media(max-width:600px){.christmas-ribbon{gap:7px;font-size:8px;letter-spacing:1px;flex-wrap:wrap}.christmas-ribbon-message{width:100%;font-size:8px}.christmas-flake:nth-child(2n){display:none}.christmas-snow-toggle{right:10px;bottom:10px;padding:8px 11px}}
 @media(prefers-reduced-motion:reduce){.christmas-flake{animation:none;display:none}.christmas-snow-toggle{display:none}}
+
+
+/* Chess Legends visual polish — lightweight CSS effects, no extra runtime dependency */
+:root{--emerald:#0d5b45;--glow-gold:rgba(215,181,109,.22);--glow-green:rgba(21,132,96,.2)}
+body{background-color:#080b0f;background-image:radial-gradient(ellipse at 12% 8%,rgba(15,83,66,.13),transparent 34%),radial-gradient(ellipse at 92% 28%,rgba(105,78,35,.09),transparent 30%)}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 78% 32%,rgba(25,91,70,.34) 0%,transparent 34%),radial-gradient(ellipse at 82% 40%,#292319 0%,#111316 35%,#090b0e 72%)}
+.hero:before,.hero:after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(2px)}
+.hero:before{width:min(48vw,620px);height:min(48vw,620px);right:-10%;top:-28%;background:radial-gradient(circle,rgba(20,128,91,.19),rgba(20,128,91,.035) 48%,transparent 70%);animation:cl-aurora-drift 17s ease-in-out infinite alternate}
+.hero:after{width:min(34vw,440px);height:min(34vw,440px);right:20%;bottom:-48%;background:radial-gradient(circle,rgba(215,181,109,.13),transparent 68%);animation:cl-aurora-drift 22s ease-in-out infinite alternate-reverse}
+.hero>*{position:relative;z-index:1}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:9px}
+.hero .eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:#d7b56d;box-shadow:0 0 14px rgba(215,181,109,.85);animation:cl-status-pulse 2.4s ease-in-out infinite}
+.hero h1{animation:cl-rise-in .85s cubic-bezier(.2,.7,.2,1) both}
+.hero .intro{animation:cl-rise-in .9s .1s both}
+.hero-actions,.stats{animation:cl-rise-in .9s .2s both}
+.primary,.submit,.site-nav-cta{position:relative;overflow:hidden;isolation:isolate;transition:transform .22s ease,box-shadow .22s ease,background-color .22s ease}
+.primary:before,.submit:before,.site-nav-cta:before{content:"";position:absolute;z-index:-1;inset:-1px;transform:translateX(-120%) skewX(-18deg);background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transition:transform .65s ease}
+.primary:hover,.submit:hover:not(:disabled),.site-nav-cta:hover{transform:translateY(-2px);box-shadow:0 9px 28px rgba(215,181,109,.2)}
+.primary:hover:before,.submit:hover:not(:disabled):before,.site-nav-cta:hover:before{transform:translateX(120%) skewX(-18deg)}
+.feature-grid article,.live-grid article,.account-panel,.dashboard-action,.dashboard-stats article,.dashboard-community,.player-card{position:relative;isolation:isolate;overflow:hidden;transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease}
+.feature-grid article:before,.live-grid article:before,.account-panel:before,.dashboard-action:before,.dashboard-stats article:before,.dashboard-community:before,.player-card:before{content:"";position:absolute;z-index:-1;inset:0;opacity:0;pointer-events:none;background:radial-gradient(380px circle at var(--spot-x,50%) var(--spot-y,0%),rgba(21,132,96,.18),transparent 58%),linear-gradient(135deg,rgba(215,181,109,.055),transparent 48%);transition:opacity .25s ease}
+.feature-grid article:hover,.live-grid article:hover,.dashboard-action:hover,.dashboard-stats article:hover,.player-card:hover{transform:translateY(-5px);border-color:rgba(215,181,109,.62);box-shadow:0 15px 35px rgba(0,0,0,.22),0 0 24px rgba(21,132,96,.08)}
+.feature-grid article:hover:before,.live-grid article:hover:before,.account-panel:hover:before,.dashboard-action:hover:before,.dashboard-stats article:hover:before,.dashboard-community:hover:before,.player-card:hover:before{opacity:1}
+.feature-grid article b,.action-symbol{filter:drop-shadow(0 0 9px rgba(215,181,109,.22))}
+.live-grid strong{text-shadow:0 0 22px rgba(215,181,109,.13)}
+.site-header{backdrop-filter:blur(16px);background:rgba(9,12,16,.88);border-bottom:1px solid rgba(215,181,109,.12)}
+.site-menu-panel{backdrop-filter:blur(18px);background:rgba(18,23,27,.96);border-color:rgba(215,181,109,.22);border-radius:10px}
+.site-menu-panel a{border-radius:6px;transition:background .18s ease,color .18s ease,transform .18s ease}
+.site-menu-panel a:hover{background:rgba(215,181,109,.09);color:#f2d99f;transform:translateX(3px)}
+.account-panel{box-shadow:0 20px 65px rgba(0,0,0,.18)}
+input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(215,181,109,.09),0 0 22px rgba(21,132,96,.08)}
+@keyframes cl-aurora-drift{from{transform:translate3d(-3%,0,0) scale(.92)}to{transform:translate3d(5%,8%,0) scale(1.12)}}
+@keyframes cl-rise-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cl-status-pulse{0%,100%{opacity:.7;box-shadow:0 0 7px rgba(215,181,109,.45)}50%{opacity:1;box-shadow:0 0 17px rgba(215,181,109,1)}}
+@media(max-width:700px){.hero:before{width:90vw;height:90vw;right:-40%;top:-12%}.hero:after{width:70vw;height:70vw;right:0}.feature-grid article:hover,.live-grid article:hover,.dashboard-action:hover,.dashboard-stats article:hover,.player-card:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.hero:before,.hero:after,.hero .eyebrow:before,.hero h1,.hero .intro,.hero-actions,.stats{animation:none!important}.primary,.submit,.site-nav-cta,.feature-grid article,.live-grid article,.dashboard-action,.dashboard-stats article,.player-card{transition:none!important}.primary:hover,.submit:hover:not(:disabled),.site-nav-cta:hover,.feature-grid article:hover,.live-grid article:hover,.dashboard-action:hover,.dashboard-stats article:hover,.player-card:hover{transform:none}}
