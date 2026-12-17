@@ -120,11 +120,26 @@ export default function OnlineGamePage() {
 
   const legalTargets = selectedSquare ? chess.moves({ square: selectedSquare, verbose: true }) : [];
   const squareStyles: Record<string, React.CSSProperties> = {};
+  const previousMoves = chess.history({ verbose: true });
+  const previousMove = previousMoves[previousMoves.length - 1];
+  if (previousMove) {
+    squareStyles[previousMove.from] = { backgroundColor: "rgba(215,181,109,.38)" };
+    squareStyles[previousMove.to] = { backgroundColor: "rgba(215,181,109,.58)" };
+  }
   if (selectedSquare) squareStyles[selectedSquare] = { boxShadow: "inset 0 0 0 4px rgba(215,181,109,.95)" };
   for (const move of legalTargets) {
     squareStyles[move.to] = move.captured
       ? { boxShadow: "inset 0 0 0 5px rgba(35,25,15,.48), inset 0 0 0 8px rgba(215,181,109,.92)", borderRadius: "50%" }
       : { backgroundImage: "radial-gradient(circle, rgba(35,25,15,.42) 0 17%, transparent 19%)" };
+  }
+  const checkedKing = chess.isCheck()
+    ? chess.board().flat().find((piece) => piece?.type === "k" && piece.color === chess.turn())?.square
+    : undefined;
+  if (checkedKing) {
+    squareStyles[checkedKing] = {
+      backgroundColor: "rgba(190,42,42,.58)",
+      boxShadow: "inset 0 0 0 4px rgba(145,20,20,.9), 0 0 22px rgba(220,45,45,.55)",
+    };
   }
 
   async function toggleBoardFullscreen() {
