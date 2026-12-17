@@ -212,6 +212,9 @@ export async function POST(request: NextRequest) {
         p_result: result, p_termination: termination,
       });
       if (moveError) return jsonError(moveError.message, 409);
+      if (Number(version) === -1) {
+        return jsonError("Your clock expired before the move was committed. The game has been recorded as a timeout.", 409);
+      }
       return NextResponse.json({ ok: true, state_version: version, fen: chess.fen(), san: move.san, result, termination });
     }
 
