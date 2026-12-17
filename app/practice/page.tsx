@@ -84,6 +84,7 @@ export default function PracticePage() {
   const [fen, setFen] = useState(game.current.fen());
   const [history, setHistory] = useState<string[]>([]);
   const [lastMove, setLastMove] = useState<{ from: Square; to: Square } | null>(null);
+  const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
   const [aiEnabled, setAiEnabled] = useState(true);
   const [humanSide, setHumanSide] = useState<Side>("w");
   const [difficulty, setDifficulty] = useState<Difficulty>("beginner");
@@ -323,6 +324,7 @@ export default function PracticePage() {
 
   function syncGame(message?: string) {
     setCoachHint(null);
+    setSelectedSquare(null);
     const current = game.current;
     setFen(current.fen());
     setHistory(current.history());
@@ -335,6 +337,7 @@ export default function PracticePage() {
   function onPieceDrop({ sourceSquare, targetSquare }: PieceDropHandlerArgs) {
     if (!targetSquare || finished || thinking || (aiEnabled && game.current.turn() !== humanSide)) return false;
     const mover = game.current.turn();
+    setSelectedSquare(null);
     try {
       const move = game.current.move({ from: sourceSquare, to: targetSquare, promotion: "q" });
       if (timeControl !== "untimed" && incrementMs) {
@@ -454,10 +457,47 @@ export default function PracticePage() {
     setExperienceMessage(error ? "Saved on this device, but account sync failed: " + error.message : "Your experience level is saved to your account.");
   }
 
+  function onSquareClick({ square }: { square: string }) {
+    if (finished || thinking || (aiEnabled && game.current.turn() !== humanSide)) return;
+    const clicked = square as Square;
+    if (selectedSquare) {
+      const target = game.current.moves({ square: selectedSquare, verbose: true }).find((move) => move.to === clicked);
+      if (target) {
+        try {
+          const mover = game.current.turn();
+          const played = game.current.move({ from: selectedSquare, to: clicked, promotion: "q" });
+          if (timeControl !== "untimed" && incrementMs) {
+            if (mover === "w") setWhiteMs((value) => value + incrementMs);
+            else setBlackMs((value) => value + incrementMs);
+          }
+          syncGame(played.san + " — " + (played.isCapture() ? "capture." : "move played."));
+        } catch {
+          setSelectedSquare(null);
+          setNotice("That move is not legal. Choose a highlighted destination.");
+        }
+        return;
+      }
+    }
+    const piece = game.current.get(clicked);
+    const selectable = piece && (!aiEnabled || piece.color === humanSide) && piece.color === game.current.turn();
+    setSelectedSquare(selectable ? clicked : null);
+  }
+
+  const legalTargets = selectedSquare
+    ? game.current.moves({ square: selectedSquare, verbose: true })
+    : [];
   const squareStyles: Record<string, React.CSSProperties> = {};
   if (lastMove) {
     squareStyles[lastMove.from] = { backgroundColor: "rgba(215,181,109,.42)" };
     squareStyles[lastMove.to] = { backgroundColor: "rgba(215,181,109,.62)" };
+  }
+  if (selectedSquare) {
+    squareStyles[selectedSquare] = { boxShadow: "inset 0 0 0 4px rgba(215,181,109,.95)" };
+  }
+  for (const move of legalTargets) {
+    squareStyles[move.to] = move.isCapture()
+      ? { boxShadow: "inset 0 0 0 5px rgba(35,25,15,.48), inset 0 0 0 8px rgba(215,181,109,.92)", borderRadius: "50%" }
+      : { backgroundImage: "radial-gradient(circle, rgba(35,25,15,.48) 0 17%, transparent 19%)" };
   }
 
   const chessboardOptions = {
@@ -472,6 +512,7 @@ export default function PracticePage() {
     lightSquareStyle: { backgroundColor: "#eadcc4" },
     darkSquareStyle: { backgroundColor: "#9b7656" },
     squareStyles,
+    onSquareClick,
     onPieceDrop,
   };
 
