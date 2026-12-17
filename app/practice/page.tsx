@@ -499,6 +499,15 @@ export default function PracticePage() {
       ? { boxShadow: "inset 0 0 0 5px rgba(35,25,15,.48), inset 0 0 0 8px rgba(215,181,109,.92)", borderRadius: "50%" }
       : { backgroundImage: "radial-gradient(circle, rgba(35,25,15,.48) 0 17%, transparent 19%)" };
   }
+  const checkedKing = game.current.isCheck()
+    ? game.current.board().flat().find((piece) => piece?.type === "k" && piece.color === game.current.turn())?.square
+    : undefined;
+  if (checkedKing) {
+    squareStyles[checkedKing] = {
+      backgroundColor: "rgba(190,42,42,.58)",
+      boxShadow: "inset 0 0 0 4px rgba(145,20,20,.9), 0 0 22px rgba(220,45,45,.55)",
+    };
+  }
 
   const chessboardOptions = {
     id: "chess-legends-practice",
