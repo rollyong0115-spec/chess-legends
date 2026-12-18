@@ -291,6 +291,7 @@ export default function OnlineGamePage() {
                 <button className="button secondary" disabled={busy} onClick={() => void drawAction(false)}>DECLINE DRAW</button>
               </>}
               {active && <button className="button secondary" disabled={busy} onClick={() => void resign()}>⚑ RESIGN</button>}
+              {!active && <Link className="button primary" href={"/play/online/" + gameId + "/replay"}>▶ REVIEW GAME</Link>}
               {!active && <button className="button secondary" onClick={downloadPgn}>↓ DOWNLOAD PGN</button>}
               <Link className="button primary" href="/play/online">NEW MATCH</Link>
             </div>
