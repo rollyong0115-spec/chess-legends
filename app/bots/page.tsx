@@ -44,6 +44,7 @@ export default function BotArenaPage() {
   const searching = useRef(false);
   const searchFen = useRef<string | null>(null);
   const humanSideRef = useRef<Side>(humanSide);
+  const botEloRef = useRef(botElo);
   const [fen, setFen] = useState(game.current.fen());
   const [history, setHistory] = useState<string[]>([]);
   const [botElo, setBotElo] = useState(1500);
@@ -59,6 +60,7 @@ export default function BotArenaPage() {
   const status = finished ? formatResult(game.current) : thinking ? bot.name + " is thinking…" : (game.current.turn() === "w" ? "White" : "Black") + " to move" + (game.current.isCheck() ? " · Check" : "");
   const orientation = humanSide === "w" ? "white" : "black";
   humanSideRef.current = humanSide;
+  botEloRef.current = botElo;
 
   const applyStrength = useCallback(() => {
     const current = worker.current;
@@ -79,7 +81,7 @@ export default function BotArenaPage() {
     current.onmessage = (event: MessageEvent<string>) => {
       const line = String(event.data || "").trim();
       if (line === "uciok") {
-        const strength = getBotStrength(BOTS.find((item) => item.elo === botElo) ?? BOTS[2]);
+        const strength = getBotStrength(BOTS.find((item) => item.elo === botEloRef.current) ?? BOTS[2]);
         current.postMessage("setoption name UCI_LimitStrength value " + (strength.limited ? "true" : "false"));
         current.postMessage("setoption name Skill Level value " + strength.skill);
         if (strength.elo !== null) current.postMessage("setoption name UCI_Elo value " + strength.elo);
