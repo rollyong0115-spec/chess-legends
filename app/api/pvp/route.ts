@@ -100,7 +100,7 @@ export async function POST(request: NextRequest) {
       if (existing) return jsonError("You already have a pending challenge with this player.");
       const { data, error } = await admin.from("challenges").insert({
         challenger_id: user.id, challenged_id: opponent.id, status: "pending",
-        time_control: timeControl, rated: false, expires_at: new Date(Date.now() + 10 * 60_000).toISOString(),
+        time_control: timeControl, rated: body.rated === true, expires_at: new Date(Date.now() + 10 * 60_000).toISOString(),
       }).select("id").single();
       if (error) {
         if (error.code === "23505") return jsonError("You already have a pending challenge with this player.", 409);
