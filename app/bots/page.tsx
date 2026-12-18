@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Chess, type Square } from "chess.js";
 import { Chessboard, type PieceDropHandlerArgs } from "react-chessboard";
@@ -42,6 +42,7 @@ export default function BotArenaPage() {
   const worker = useRef<Worker | null>(null);
   const ready = useRef(false);
   const searching = useRef(false);
+  const searchFen = useRef<string | null>(null);
   const [fen, setFen] = useState(game.current.fen());
   const [history, setHistory] = useState<string[]>([]);
   const [botElo, setBotElo] = useState(1500);
@@ -87,6 +88,7 @@ export default function BotArenaPage() {
       } else if (line.startsWith("bestmove ")) {
         searching.current = false;
         if (!alive) return;
+        if (searchFen.current !== game.current.fen() || game.current.turn() === humanSide) { setThinking(false); return; }
         const uci = line.split(/\\s+/)[1];
         if (!uci || uci === "(none)") { setThinking(false); return; }
         try {
@@ -97,7 +99,7 @@ export default function BotArenaPage() {
           setHistory(game.current.history());
           setLastMove(latest ? { from: latest.from, to: latest.to } : null);
           setSelected(null);
-          setNotice(bot.name + " played " + move.san + ".");
+          setNotice("Your opponent played " + move.san + ".");
         } catch {
           setEngineError("The engine returned a move that could not be applied. Please start a new game.");
         }
@@ -134,6 +136,7 @@ export default function BotArenaPage() {
     setThinking(true);
     setNotice(bot.name + " is calculating…");
     searching.current = true;
+    searchFen.current = fen;
     current.postMessage("position fen " + fen);
     current.postMessage("go movetime " + (botElo >= 2300 ? 1800 : botElo >= 1800 ? 1200 : 800));
     return () => {
@@ -181,6 +184,9 @@ export default function BotArenaPage() {
   }
 
   function newGame(nextSide: Side = humanSide) {
+    worker.current?.postMessage("stop");
+    searching.current = false;
+    searchFen.current = null;
     game.current = new Chess();
     setFen(game.current.fen());
     setHistory([]);
@@ -209,7 +215,7 @@ export default function BotArenaPage() {
     : undefined;
   if (checkedKing) squareStyles[checkedKing] = { backgroundColor: "rgba(190,42,42,.58)", boxShadow: "inset 0 0 0 4px rgba(145,20,20,.9), 0 0 22px rgba(220,45,45,.55)" };
 
-  const chessboardOptions = useMemo(() => ({
+  const chessboardOptions = {
     id: "chess-legends-bot-arena",
     position: fen,
     boardOrientation: orientation as "white" | "black",
@@ -223,9 +229,7 @@ export default function BotArenaPage() {
     squareStyles,
     onSquareClick,
     onPieceDrop,
-  // react-chessboard reads a fresh options object as the position changes.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [fen, orientation, finished, thinking, humanSide, selected, lastMove]);
+  };
 
   return (
     <main className="bot-arena-page">
