@@ -800,3 +800,96 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(215,181,109,.0
 .bot-arena-time-label{display:grid;gap:8px;margin:0 0 16px;color:var(--muted);font-size:9px;letter-spacing:1.4px}
 .bot-arena-time-label select{width:100%;padding:12px;background:#0c1013;border:1px solid #30363e;color:#eee;font:12px 'DM Sans';border-radius:4px}
 @media(max-width:600px){.bot-arena-clock{padding:10px 9px;align-items:flex-start;flex-direction:column}.bot-arena-clock strong{font-size:25px}}
+
+
+/* Chess Legends — premium club atmosphere, inspired by open-source motion UI patterns.
+   CSS-only: no new packages, no chess/game component changes. */
+:root{
+  --cl-ink:#080c10;
+  --cl-surface:rgba(17,23,27,.86);
+  --cl-border:rgba(215,181,109,.17);
+  --cl-border-hot:rgba(215,181,109,.48);
+}
+body{
+  background-color:var(--cl-ink);
+  background-image:
+    radial-gradient(ellipse at 8% 18%,rgba(13,91,69,.13),transparent 38%),
+    radial-gradient(ellipse at 92% 52%,rgba(151,112,48,.075),transparent 34%),
+    linear-gradient(rgba(255,255,255,.012) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.012) 1px,transparent 1px);
+  background-size:auto,auto,56px 56px,56px 56px;
+  background-attachment:fixed;
+}
+.site-header{
+  min-height:78px;
+  padding-inline:clamp(18px,5.5vw,88px);
+  background:rgba(7,11,14,.9);
+  border-bottom-color:rgba(215,181,109,.2);
+  box-shadow:0 12px 35px rgba(0,0,0,.18);
+}
+.site-brand{
+  gap:12px;
+  text-shadow:0 0 24px rgba(215,181,109,.16);
+  transition:filter .2s ease,transform .2s ease;
+}
+.site-brand:hover{filter:brightness(1.18);transform:translateY(-1px)}
+.site-brand:first-letter{ text-shadow:0 0 16px rgba(215,181,109,.42) }
+.site-brand span{letter-spacing:2.4px}
+.site-menu summary{
+  border-radius:6px;
+  transition:color .18s ease,background .18s ease;
+}
+.site-menu summary:hover,.site-menu[open] summary{color:#f0d79d}
+.site-menu[open] summary{background:rgba(215,181,109,.055)}
+.site-menu-panel{
+  border:1px solid var(--cl-border);
+  box-shadow:0 22px 55px rgba(0,0,0,.42),0 0 24px rgba(13,91,69,.08);
+}
+.site-menu-panel a,.site-menu-soon{padding:11px 13px}
+.site-nav-cta{
+  border-radius:3px;
+  box-shadow:inset 0 0 18px rgba(215,181,109,.035);
+}
+.site-nav-cta:hover{background:rgba(215,181,109,.08)}
+.feature-grid article,.live-grid article,.account-panel,.dashboard-action,
+.dashboard-stats article,.dashboard-community,.player-card,.friends-panel,
+.community-card,.learn-card,.clan-card,.online-panel{
+  border-color:rgba(215,181,109,.16);
+  background:linear-gradient(145deg,rgba(20,27,30,.94),rgba(12,17,20,.96));
+  box-shadow:0 14px 38px rgba(0,0,0,.13);
+}
+.feature-grid article:hover,.live-grid article:hover,.dashboard-action:hover,
+.dashboard-stats article:hover,.player-card:hover{
+  border-color:var(--cl-border-hot);
+  box-shadow:0 18px 42px rgba(0,0,0,.27),0 0 26px rgba(13,91,69,.1);
+}
+.section-kicker,.eyebrow{ text-shadow:0 0 18px rgba(215,181,109,.18) }
+.primary,.submit,.friend-button,.site-nav-cta{
+  border-radius:3px;
+  letter-spacing:.7px;
+}
+button:focus-visible,a:focus-visible,summary:focus-visible,
+input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid rgba(215,181,109,.85);
+  outline-offset:3px;
+}
+::selection{background:rgba(215,181,109,.3);color:#fff}
+@keyframes cl-border-breathe{
+  0%,100%{box-shadow:0 0 0 rgba(215,181,109,0)}
+  50%{box-shadow:0 0 24px rgba(215,181,109,.055)}
+}
+.bot-arena-engine,.bot-arena-result,.profile-cover{
+  animation:cl-border-breathe 6s ease-in-out infinite;
+}
+@media(max-width:850px){
+  .site-header{padding:13px 5%;min-height:0}
+  .site-brand{font-size:22px}
+}
+@media(max-width:620px){
+  body{background-size:auto,auto,44px 44px,44px 44px}
+  .site-header{gap:8px}
+  .site-brand span{font-size:11px;letter-spacing:1.8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .site-brand,.bot-arena-engine,.bot-arena-result,.profile-cover{animation:none!important;transition:none!important}
+}
