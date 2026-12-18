@@ -8,7 +8,7 @@ import { Chessboard, type PieceDropHandlerArgs } from "react-chessboard";
 import { supabase } from "@/lib/supabase";
 
 type GameState = {
-  game: { id: string; white_player_id: string; black_player_id: string; status: string; result: string | null; current_fen: string; ply_count: number; white_clock_ms: number | null; black_clock_ms: number | null; increment_ms: number; last_move_at: string | null; state_version: number; termination: string | null };
+  game: { id: string; white_player_id: string; black_player_id: string; status: string; result: string | null; current_fen: string; ply_count: number; white_clock_ms: number | null; black_clock_ms: number | null; increment_ms: number; last_move_at: string | null; state_version: number; termination: string | null; draw_offer_by: string | null; pgn: string | null };
   moves: { ply: number; san: string; player_id: string; uci: string }[];
   opponent: { username: string; display_name: string | null; avatar_url: string | null } | null;
   playerColor: "white" | "black";
@@ -153,6 +153,56 @@ export default function OnlineGamePage() {
     }
   }
 
+  async function drawAction(accept?: boolean) {
+    if (!state || busy) return;
+    setBusy(true);
+    try {
+      const response = await fetch("/api/pvp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(accept === undefined
+          ? { action: "offer_draw", game_id: gameId }
+          : { action: "respond_draw", game_id: gameId, accept }),
+      });
+      const payload = await response.json();
+      if (!response.ok) setNotice(payload.error || "Could not update the draw offer.");
+      else setNotice(payload.status === "offered" ? "Draw offered to your opponent."
+        : payload.status === "withdrawn" ? "Your draw offer was withdrawn."
+        : payload.status === "accepted" ? "Draw agreed. The game is complete."
+        : "Draw offer declined.");
+      await refresh();
+    } catch {
+      setNotice("Connection lost. Refreshing the match state.");
+      await refresh();
+    } finally { setBusy(false); }
+  }
+
+  function downloadPgn() {
+    if (!state) return;
+    const replay = new Chess();
+    for (const move of state.moves) {
+      replay.move({
+        from: move.uci.slice(0, 2) as Square,
+        to: move.uci.slice(2, 4) as Square,
+        promotion: move.uci[4] || "q",
+      });
+    }
+    const result = state.game.result || "*";
+    replay.header("Event", "Chess Legends Online");
+    replay.header("Result", result);
+    replay.header("White", state.playerColor === "white" ? "You" : opponentName);
+    replay.header("Black", state.playerColor === "black" ? "You" : opponentName);
+    const pgn = replay.pgn();
+    const url = URL.createObjectURL(new Blob([pgn], { type: "application/x-chess-pgn;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "chess-legends-" + gameId + ".pgn";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
   async function resign() {
     if (!window.confirm("Resign this game?")) return;
     setBusy(true);
@@ -233,10 +283,18 @@ export default function OnlineGamePage() {
               <p>{notice}</p>
             </div>
             <div className="online-game-actions arena-actions">
-              {active && <button className="button secondary" disabled title="Draw agreements are not implemented yet">½ DRAW · COMING SOON</button>}
+              {active && !state.game.draw_offer_by && <button className="button secondary" disabled={busy} onClick={() => void drawAction()}>½ OFFER DRAW</button>}
+              {active && state.game.draw_offer_by === state.game.white_player_id && state.playerColor === "white" && <button className="button secondary" disabled={busy} onClick={() => void drawAction()}>WITHDRAW DRAW</button>}
+              {active && state.game.draw_offer_by === state.game.black_player_id && state.playerColor === "black" && <button className="button secondary" disabled={busy} onClick={() => void drawAction()}>WITHDRAW DRAW</button>}
+              {active && state.game.draw_offer_by && state.game.draw_offer_by !== (state.playerColor === "white" ? state.game.white_player_id : state.game.black_player_id) && <>
+                <button className="button primary" disabled={busy} onClick={() => void drawAction(true)}>ACCEPT DRAW</button>
+                <button className="button secondary" disabled={busy} onClick={() => void drawAction(false)}>DECLINE DRAW</button>
+              </>}
               {active && <button className="button secondary" disabled={busy} onClick={() => void resign()}>⚑ RESIGN</button>}
+              {!active && <button className="button secondary" onClick={downloadPgn}>↓ DOWNLOAD PGN</button>}
               <Link className="button primary" href="/play/online">NEW MATCH</Link>
             </div>
+            {active && state.game.draw_offer_by && <p className="online-result">{state.game.draw_offer_by === (state.playerColor === "white" ? state.game.white_player_id : state.game.black_player_id) ? "You offered a draw. Waiting for your opponent." : "Your opponent has offered a draw."}</p>}
             {!active && <p className="online-result">Result: {state.game.result || "—"} · {state.game.termination || "completed"}</p>}
           </aside>
         </div>
