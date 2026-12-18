@@ -736,3 +736,57 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(215,181,109,.0
 @keyframes cl-status-pulse{0%,100%{opacity:.7;box-shadow:0 0 7px rgba(215,181,109,.45)}50%{opacity:1;box-shadow:0 0 17px rgba(215,181,109,1)}}
 @media(max-width:700px){.hero:before{width:90vw;height:90vw;right:-40%;top:-12%}.hero:after{width:70vw;height:70vw;right:0}.feature-grid article:hover,.live-grid article:hover,.dashboard-action:hover,.dashboard-stats article:hover,.player-card:hover{transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){.hero:before,.hero:after,.hero .eyebrow:before,.hero h1,.hero .intro,.hero-actions,.stats{animation:none!important}.primary,.submit,.site-nav-cta,.feature-grid article,.live-grid article,.dashboard-action,.dashboard-stats article,.player-card{transition:none!important}.primary:hover,.submit:hover:not(:disabled),.site-nav-cta:hover,.feature-grid article:hover,.live-grid article:hover,.dashboard-action:hover,.dashboard-stats article:hover,.player-card:hover{transform:none}}
+
+
+/* Chess Legends Bot Arena */
+.bot-arena-page{min-height:100vh;background:radial-gradient(ellipse at 82% 5%,rgba(32,74,58,.24),transparent 34%),var(--bg);padding-bottom:90px}
+.bot-arena-hero{padding:76px 8% 42px;text-align:center;border-bottom:1px solid rgba(215,181,109,.12);background:radial-gradient(ellipse at 50% 0%,rgba(215,181,109,.12),transparent 58%)}
+.bot-arena-hero h1{font-size:clamp(42px,6vw,70px);margin:18px 0}
+.bot-arena-hero p{max-width:650px;margin:0 auto;color:var(--muted);font-size:13px;line-height:1.8}
+.bot-arena-engine{display:inline-flex;margin-top:22px;padding:8px 13px;border:1px solid rgba(215,181,109,.22);border-radius:30px;color:#b7c5bc;font-size:10px;letter-spacing:1px;background:rgba(15,24,21,.7)}
+.bot-arena-layout{width:min(1320px,90%);margin:42px auto 0;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(290px,.75fr);gap:25px;align-items:start}
+.bot-arena-main,.bot-arena-panel{background:linear-gradient(145deg,rgba(20,26,29,.98),rgba(13,17,20,.98));border:1px solid var(--line);box-shadow:0 20px 55px rgba(0,0,0,.2)}
+.bot-arena-main{padding:25px;min-width:0}
+.bot-arena-board-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:5px 0 22px}
+.bot-arena-board-heading h2{font:clamp(25px,3vw,36px) 'Playfair Display';margin:8px 0 3px;letter-spacing:0}
+.bot-arena-board-heading p{margin:0;color:var(--muted);font-size:10px;letter-spacing:1.4px}
+.bot-arena-rating{text-align:right;display:grid;gap:3px}
+.bot-arena-rating strong{font:38px 'Playfair Display';color:var(--gold)}
+.bot-arena-rating span{font-size:9px;letter-spacing:2px;color:var(--muted)}
+.bot-arena-status{padding:12px 15px;margin-bottom:13px;border:1px solid rgba(215,181,109,.16);background:rgba(215,181,109,.055);font-size:12px;color:#e8d5aa}
+.bot-arena-board{width:100%;max-width:760px;margin:0 auto}
+.bot-arena-controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.bot-arena-controls button,.bot-arena-result button{border:1px solid var(--gold);background:var(--gold);color:#171612;padding:12px 16px;font:700 9px 'DM Sans';letter-spacing:1.2px;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.bot-arena-controls button:hover,.bot-arena-result button:hover{transform:translateY(-2px);box-shadow:0 7px 20px rgba(215,181,109,.17)}
+.bot-arena-controls .bot-arena-secondary{background:transparent;color:#d8c69e;border-color:#51452e}
+.bot-arena-notice{min-height:22px;color:var(--muted);font-size:11px;line-height:1.6}
+.bot-arena-result{display:grid;gap:10px;padding:18px;margin:18px 0;border:1px solid rgba(215,181,109,.35);background:rgba(215,181,109,.07)}
+.bot-arena-result strong{font:22px 'Playfair Display';color:var(--gold)}
+.bot-arena-result span{font-size:12px;color:#d7d5cf}
+.bot-arena-result button{justify-self:start}
+.bot-arena-moves{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.bot-arena-moves>span:not(.section-kicker){font-size:11px;color:#d6c69e;background:#24251f;padding:7px 9px;border-radius:4px}
+.bot-arena-moves p{width:100%;font-size:11px;color:var(--muted);margin:0}
+.bot-arena-sidebar{display:grid;gap:16px;min-width:0}
+.bot-arena-panel{padding:22px}
+.bot-arena-panel h3{font:24px 'Playfair Display';margin:12px 0 18px}
+.bot-arena-panel h3 em{color:var(--gold)}
+.bot-arena-bot-list{display:grid;gap:7px}
+.bot-arena-choice{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:12px;background:#0c1013;border:1px solid #282e32;color:#eee;text-align:left;cursor:pointer;transition:border-color .18s,background .18s,transform .18s}
+.bot-arena-choice:hover{border-color:rgba(215,181,109,.55);transform:translateX(2px)}
+.bot-arena-choice.active{border-color:var(--gold);background:linear-gradient(100deg,rgba(215,181,109,.13),rgba(21,132,96,.08))}
+.bot-arena-choice span{display:grid;gap:5px}
+.bot-arena-choice strong{font-size:12px}
+.bot-arena-choice small{font-size:8px;letter-spacing:1.1px;color:var(--muted)}
+.bot-arena-choice b{font:20px 'Playfair Display';color:var(--gold)}
+.bot-arena-disclaimer,.bot-arena-description,.bot-arena-next p{font-size:10px;line-height:1.7;color:var(--muted)}
+.bot-arena-disclaimer{margin:15px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.bot-arena-side-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.bot-arena-side-buttons button{padding:11px 5px;background:#0c1013;border:1px solid #30363e;color:#c5c7c9;font-size:9px;letter-spacing:1px;cursor:pointer}
+.bot-arena-side-buttons button.active,.bot-arena-side-buttons button:hover{border-color:var(--gold);color:var(--gold);background:rgba(215,181,109,.08)}
+.bot-arena-description{margin:14px 0 0}
+.bot-arena-next{background:radial-gradient(ellipse at 100% 0%,rgba(21,132,96,.13),transparent 60%),#11161a}
+.bot-arena-next a{display:inline-block;margin-top:8px;color:var(--gold);font-size:9px;letter-spacing:1px}
+@media(max-width:900px){.bot-arena-layout{grid-template-columns:1fr;width:min(760px,92%)}.bot-arena-sidebar{grid-template-columns:1fr 1fr}.bot-arena-next{grid-column:1/-1}}
+@media(max-width:600px){.bot-arena-hero{padding:55px 7% 32px}.bot-arena-layout{width:94%;margin-top:20px;gap:14px}.bot-arena-main{padding:12px}.bot-arena-panel{padding:17px}.bot-arena-sidebar{grid-template-columns:1fr}.bot-arena-next{grid-column:auto}.bot-arena-board-heading{padding:5px 4px 15px}.bot-arena-rating strong{font-size:30px}.bot-arena-controls button{flex:1;padding:11px 7px;font-size:8px}.bot-arena-moves{gap:7px}}
+@media(prefers-reduced-motion:reduce){.bot-arena-choice,.bot-arena-controls button{transition:none}}
