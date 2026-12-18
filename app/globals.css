@@ -1004,3 +1004,55 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 @media(prefers-reduced-motion:reduce){
  .hero-art-halo,.hero-art-ring-one,.hero-art-ring-two,.hero-king{animation:none!important}
 }
+
+
+/* Practice page responsive repair:
+   Desktop-mode phones often report a tablet-sized CSS viewport (around 900–1024px).
+   Stack the board and coach before the two-column layout becomes cramped. */
+@media (max-width: 1100px) {
+  .practice-layout {
+    width: 100%;
+    max-width: 780px;
+    padding: 30px 22px 64px;
+    margin-inline: auto;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 22px;
+  }
+  .practice-board-wrap,
+  .practice-side { width: 100%; min-width: 0; }
+  .practice-board-wrap { max-width: 740px; margin-inline: auto; }
+  .practice-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .practice-side .practice-coach { position: static; }
+  .practice-side .practice-learn-link { grid-column: 1 / -1; }
+  .practice-hero { padding: 64px 7% 34px; }
+  .practice-hero h1 { font-size: clamp(42px, 6.5vw, 66px); }
+  .practice-mode-panel,
+  .practice-panel { min-width: 0; }
+}
+@media (max-width: 700px) {
+  .practice-layout {
+    max-width: 560px;
+    padding: 22px 14px 48px;
+    gap: 17px;
+  }
+  .practice-side { grid-template-columns: minmax(0, 1fr); }
+  .practice-side .practice-learn-link { grid-column: auto; }
+  .practice-hero { padding: 48px 6% 28px; }
+  .practice-hero h1 { font-size: clamp(36px, 9vw, 52px); line-height: 1.08; }
+  .practice-hero p { font-size: 13px; line-height: 1.75; }
+  .practice-status { font-size: 16px; }
+  .practice-mode-panel,
+  .practice-panel { padding: 17px; }
+  .practice-settings { grid-template-columns: minmax(0, 1fr); }
+  .practice-experience-detail { min-height: 0; }
+  .practice-board { width: 100%; }
+}
+@media (max-width: 390px) {
+  .practice-layout { padding-inline: 10px; }
+  .practice-mode-buttons { flex-wrap: wrap; }
+  .practice-mode-buttons button { flex: 1 1 120px; }
+}
