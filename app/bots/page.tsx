@@ -43,6 +43,7 @@ export default function BotArenaPage() {
   const ready = useRef(false);
   const searching = useRef(false);
   const searchFen = useRef<string | null>(null);
+  const humanSideRef = useRef<Side>(humanSide);
   const [fen, setFen] = useState(game.current.fen());
   const [history, setHistory] = useState<string[]>([]);
   const [botElo, setBotElo] = useState(1500);
@@ -57,6 +58,7 @@ export default function BotArenaPage() {
   const finished = game.current.isGameOver();
   const status = finished ? formatResult(game.current) : thinking ? bot.name + " is thinking…" : (game.current.turn() === "w" ? "White" : "Black") + " to move" + (game.current.isCheck() ? " · Check" : "");
   const orientation = humanSide === "w" ? "white" : "black";
+  humanSideRef.current = humanSide;
 
   const applyStrength = useCallback(() => {
     const current = worker.current;
@@ -88,7 +90,7 @@ export default function BotArenaPage() {
       } else if (line.startsWith("bestmove ")) {
         searching.current = false;
         if (!alive) return;
-        if (searchFen.current !== game.current.fen() || game.current.turn() === humanSide) { setThinking(false); return; }
+        if (searchFen.current !== game.current.fen() || game.current.turn() === humanSideRef.current) { setThinking(false); return; }
         const uci = line.split(/\\s+/)[1];
         if (!uci || uci === "(none)") { setThinking(false); return; }
         try {
