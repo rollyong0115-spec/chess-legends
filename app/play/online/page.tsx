@@ -12,6 +12,7 @@ type Challenge = {
 export default function OnlineLobbyPage() {
   const [username, setUsername] = useState("");
   const [timeControl, setTimeControl] = useState("5+0");
+  const [rated, setRated] = useState(false);
   const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("Challenge a friend or invite any Chess Legends player by username.");
@@ -34,7 +35,7 @@ export default function OnlineLobbyPage() {
     setBusy(true);
     setNotice("Sending your challenge…");
     try {
-      const response = await fetch("/api/pvp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "challenge", username, time_control: timeControl }) });
+      const response = await fetch("/api/pvp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "challenge", username, time_control: timeControl, rated }) });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Could not send challenge.");
       setUsername("");
@@ -91,9 +92,9 @@ export default function OnlineLobbyPage() {
           <form onSubmit={sendChallenge} className="online-challenge-form">
             <label>PLAYER USERNAME<input value={username} onChange={(event) => setUsername(event.target.value)} placeholder="Enter their username" minLength={3} maxLength={24} required /></label>
             <label>TIME CONTROL<select value={timeControl} onChange={(event) => setTimeControl(event.target.value)}><option value="1+0">Bullet · 1+0</option><option value="3+0">Blitz · 3+0</option><option value="3+2">Blitz · 3+2</option><option value="5+0">Blitz · 5+0</option><option value="10+0">Rapid · 10+0</option><option value="15+10">Rapid · 15+10</option></select></label>
-            <button className="button primary" type="submit" disabled={busy}>{busy ? "PLEASE WAIT…" : "SEND CHALLENGE ↗"}</button>
+            <label className="online-rated-choice"><input type="checkbox" checked={rated} onChange={(event) => setRated(event.target.checked)} /> RATED MATCH <small>Rating changes only after a completed game.</small></label>\n            <button className="button primary" type="submit" disabled={busy}>{busy ? "PLEASE WAIT…" : "SEND CHALLENGE ↗"}</button>
           </form>
-          <p className="online-note">Online matches are currently unrated while we validate gameplay and fair-play protections.</p>
+          <p className="online-note">Friendly matches are unrated by default. Opt in to a rated match when you and your opponent want ELO on the line.</p>
         </section>
         <section className="surface-card online-inbox">
           <div className="section-kicker">CHALLENGE INBOX</div>
