@@ -173,7 +173,7 @@ export default function BotArenaPage() {
 
   function onPieceDrop({ sourceSquare, targetSquare }: PieceDropHandlerArgs) {
     if (!targetSquare) return false;
-    return playMove(sourceSquare, targetSquare);
+    return playMove(sourceSquare as Square, targetSquare as Square);
   }
 
   function onSquareClick({ square }: { square: string }) {
