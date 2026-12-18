@@ -893,3 +893,114 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
 @media(prefers-reduced-motion:reduce){
   .site-brand,.bot-arena-engine,.bot-arena-result,.profile-cover{animation:none!important;transition:none!important}
 }
+
+
+/* Royal chess hero — original CSS artwork, no external image or runtime dependency. */
+.hero-showcase{
+  min-height:690px;
+  padding:82px clamp(7%,10vw,13%) 64px;
+  display:grid;
+  grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);
+  align-items:center;
+  gap:clamp(20px,4vw,72px);
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 76% 48%,rgba(15,91,67,.23),transparent 38%),
+    radial-gradient(ellipse at 92% 30%,rgba(181,139,61,.14),transparent 33%),
+    linear-gradient(115deg,#080c10 4%,#0e1516 55%,#11120f 100%);
+}
+.hero-copy{position:relative;z-index:3;min-width:0}
+.hero-copy h1{font-size:clamp(48px,6.2vw,82px);letter-spacing:-2.7px}
+.hero-copy .intro{max-width:510px;font-size:14px}
+.hero-copy .hero-actions{gap:24px;flex-wrap:wrap}
+.hero-explore{color:#e1d2ad;font-size:12px;letter-spacing:.3px;transition:color .2s ease}
+.hero-explore span{display:inline-block;margin-left:8px;color:var(--gold);transition:transform .2s ease}
+.hero-explore:hover{color:#fff}
+.hero-explore:hover span{transform:translateX(4px)}
+.hero-art{
+  position:relative;
+  isolation:isolate;
+  min-height:490px;
+  display:grid;
+  place-items:center;
+  overflow:visible;
+  perspective:900px;
+}
+.hero-art-halo{
+  position:absolute;
+  width:min(37vw,490px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,rgba(215,181,109,.2) 0%,rgba(13,91,69,.15) 34%,rgba(13,91,69,.045) 57%,transparent 72%);
+  filter:blur(5px);animation:royal-halo 8s ease-in-out infinite alternate;
+}
+.hero-art-ring{
+  position:absolute;width:min(34vw,430px);aspect-ratio:1;border:1px solid rgba(215,181,109,.2);
+  border-radius:50%;transform:rotateX(68deg) rotateZ(-22deg);
+  box-shadow:0 0 32px rgba(215,181,109,.035),inset 0 0 25px rgba(215,181,109,.025);
+}
+.hero-art-ring-one{animation:royal-orbit 28s linear infinite}
+.hero-art-ring-two{width:min(27vw,340px);border-color:rgba(35,142,105,.35);transform:rotateX(68deg) rotateZ(38deg);animation:royal-orbit-reverse 34s linear infinite}
+.hero-art-grid{
+  position:absolute;width:86%;height:70%;bottom:4%;opacity:.25;
+  background-image:linear-gradient(rgba(215,181,109,.17) 1px,transparent 1px),linear-gradient(90deg,rgba(215,181,109,.17) 1px,transparent 1px);
+  background-size:34px 34px;mask-image:radial-gradient(ellipse,black 8%,transparent 72%);
+  transform:rotateX(62deg) rotateZ(-9deg);transform-origin:center bottom;
+}
+.hero-king{
+  position:relative;z-index:2;
+  font-family:"DejaVu Sans",serif;
+  font-size:clamp(220px,29vw,390px);
+  line-height:.9;
+  padding-bottom:36px;
+  color:#e4c77f;
+  background:linear-gradient(115deg,#80602d 5%,#f7e6ad 28%,#b88b43 48%,#fff0b9 62%,#8b682f 88%);
+  background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 12px 12px rgba(0,0,0,.62)) drop-shadow(0 0 32px rgba(215,181,109,.28));
+  animation:royal-king-float 6s ease-in-out infinite;
+  user-select:none;
+}
+.hero-art-caption{
+  position:absolute;z-index:4;bottom:7%;left:50%;transform:translateX(-50%);
+  display:grid;gap:7px;text-align:center;white-space:nowrap;
+  padding:12px 19px;border-top:1px solid rgba(215,181,109,.38);border-bottom:1px solid rgba(215,181,109,.2);
+  background:linear-gradient(90deg,transparent,rgba(8,12,14,.76),transparent);
+}
+.hero-art-caption span{font-size:9px;letter-spacing:3px;color:#e6c982}
+.hero-art-caption b{font-size:8px;letter-spacing:1.5px;color:#9fa9a1;font-weight:500}
+.hero-art-mark{position:absolute;color:rgba(215,181,109,.48);font-size:8px;letter-spacing:2px}
+.hero-art-mark-top{right:0;top:13%}
+.hero-art-mark-bottom{left:0;bottom:15%;writing-mode:vertical-rl;transform:rotate(180deg)}
+@keyframes royal-king-float{0%,100%{transform:translateY(5px) rotateY(-5deg)}50%{transform:translateY(-11px) rotateY(5deg)}}
+@keyframes royal-halo{from{transform:scale(.92);opacity:.72}to{transform:scale(1.08);opacity:1}}
+@keyframes royal-orbit{from{transform:rotateX(68deg) rotateZ(-22deg)}to{transform:rotateX(68deg) rotateZ(338deg)}}
+@keyframes royal-orbit-reverse{from{transform:rotateX(68deg) rotateZ(38deg)}to{transform:rotateX(68deg) rotateZ(-322deg)}}
+@media(max-width:900px){
+ .hero-showcase{grid-template-columns:1fr;gap:0;padding-top:70px}
+ .hero-copy{max-width:720px}
+ .hero-art{min-height:410px;margin-top:-5px}
+ .hero-king{font-size:clamp(220px,43vw,330px)}
+ .hero-art-halo{width:min(65vw,420px)}
+ .hero-art-ring{width:min(57vw,390px)}
+ .hero-art-ring-two{width:min(46vw,310px)}
+}
+@media(max-width:600px){
+ .hero-showcase{padding:64px 7% 48px;min-height:0}
+ .hero-copy h1{font-size:clamp(43px,12vw,62px);letter-spacing:-1.8px}
+ .hero-copy .intro{font-size:13px}
+ .hero-copy .hero-actions{gap:17px}
+ .hero-copy .primary{padding:14px 15px;font-size:11px}
+ .hero-explore{font-size:11px}
+ .hero-art{min-height:320px;margin-top:8px}
+ .hero-king{font-size:clamp(205px,63vw,280px)}
+ .hero-art-halo{width:78vw}
+ .hero-art-ring{width:68vw}
+ .hero-art-ring-two{width:54vw}
+ .hero-art-caption{bottom:5%;padding:9px 13px}
+ .hero-art-caption span{font-size:8px;letter-spacing:2px}
+ .hero-art-caption b{font-size:7px}
+ .hero-art-mark-top{right:2%;top:7%}
+ .hero-art-mark-bottom{left:1%;bottom:13%}
+ .hero-showcase .stats{gap:19px;margin-top:48px}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero-art-halo,.hero-art-ring-one,.hero-art-ring-two,.hero-king{animation:none!important}
+}
