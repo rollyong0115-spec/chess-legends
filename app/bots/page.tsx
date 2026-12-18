@@ -46,6 +46,7 @@ export default function BotArenaPage() {
   const [fen, setFen] = useState(game.current.fen());
   const [history, setHistory] = useState<string[]>([]);
   const [botElo, setBotElo] = useState(1500);
+  const [gameNumber, setGameNumber] = useState(0);
   const [humanSide, setHumanSide] = useState<Side>("w");
   const [thinking, setThinking] = useState(false);
   const [engineStatus, setEngineStatus] = useState("Loading Stockfish Lite…");
@@ -192,6 +193,7 @@ export default function BotArenaPage() {
     searching.current = false;
     searchFen.current = null;
     game.current = new Chess();
+    setGameNumber((value) => value + 1);
     setFen(game.current.fen());
     setHistory([]);
     setLastMove(null);
