@@ -6,6 +6,19 @@ import { Chess, type Square } from "chess.js";
 import { Chessboard, type PieceDropHandlerArgs } from "react-chessboard";
 
 type Side = "w" | "b";
+type TimeControl = "1+0" | "3+0" | "3+2" | "5+0" | "10+0" | "15+10";
+const CLOCKS: Record<TimeControl, { minutes: number; increment: number; label: string }> = {
+  "1+0": { minutes: 1, increment: 0, label: "Bullet · 1+0" },
+  "3+0": { minutes: 3, increment: 0, label: "Blitz · 3+0" },
+  "3+2": { minutes: 3, increment: 2, label: "Blitz · 3+2" },
+  "5+0": { minutes: 5, increment: 0, label: "Blitz · 5+0" },
+  "10+0": { minutes: 10, increment: 0, label: "Rapid · 10+0" },
+  "15+10": { minutes: 15, increment: 10, label: "Rapid · 15+10" },
+};
+function formatClock(ms: number) {
+  const seconds = Math.ceil(ms / 1000);
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}
 type Bot = { elo: number; name: string; title: string; tier: string; description: string; skill: number };
 const BOTS: Bot[] = [
   { elo: 800, name: "Rookie", title: "LEARNING BOT", tier: "Beginner", description: "A gentle opponent for learning the basics.", skill: 0 },
@@ -46,6 +59,11 @@ export default function BotArenaPage() {
   const [fen, setFen] = useState(game.current.fen());
   const [history, setHistory] = useState<string[]>([]);
   const [botElo, setBotElo] = useState(1500);
+  const [timeControl, setTimeControl] = useState<TimeControl>("5+0");
+  const [whiteMs, setWhiteMs] = useState(CLOCKS["5+0"].minutes * 60_000);
+  const [blackMs, setBlackMs] = useState(CLOCKS["5+0"].minutes * 60_000);
+  const [clockRunning, setClockRunning] = useState(false);
+  const [flaggedSide, setFlaggedSide] = useState<Side | null>(null);
   const [gameNumber, setGameNumber] = useState(0);
   const [humanSide, setHumanSide] = useState<Side>("w");
   const [thinking, setThinking] = useState(false);
@@ -55,12 +73,18 @@ export default function BotArenaPage() {
   const [lastMove, setLastMove] = useState<{ from: Square; to: Square } | null>(null);
   const [engineError, setEngineError] = useState("");
   const humanSideRef = useRef<Side>(humanSide);
+  const timeControlRef = useRef<TimeControl>(timeControl);
   const botEloRef = useRef(botElo);
   const bot = BOTS.find((item) => item.elo === botElo) ?? BOTS[2];
-  const finished = game.current.isGameOver();
-  const status = finished ? formatResult(game.current) : thinking ? bot.name + " is thinking…" : (game.current.turn() === "w" ? "White" : "Black") + " to move" + (game.current.isCheck() ? " · Check" : "");
+  const finished = game.current.isGameOver() || flaggedSide !== null;
+  const status = flaggedSide
+    ? (flaggedSide === "w" ? "White" : "Black") + " ran out of time — " + (flaggedSide === "w" ? "Black" : "White") + " wins."
+    : game.current.isGameOver() ? formatResult(game.current)
+    : thinking ? bot.name + " is thinking…"
+    : (game.current.turn() === "w" ? "White" : "Black") + " to move" + (game.current.isCheck() ? " · Check" : "");
   const orientation = humanSide === "w" ? "white" : "black";
   humanSideRef.current = humanSide;
+  timeControlRef.current = timeControl;
   botEloRef.current = botElo;
 
   const applyStrength = useCallback(() => {
@@ -94,10 +118,13 @@ export default function BotArenaPage() {
         searching.current = false;
         if (!alive) return;
         if (searchFen.current !== game.current.fen() || game.current.turn() === humanSideRef.current) { setThinking(false); return; }
-        const uci = line.split(/\\s+/)[1];
+        const uci = line.split(/\s+/)[1];
         if (!uci || uci === "(none)") { setThinking(false); return; }
         try {
+          const mover = game.current.turn();
           const move = game.current.move({ from: uci.slice(0, 2) as Square, to: uci.slice(2, 4) as Square, promotion: (uci[4] || "q") as "q" | "r" | "b" | "n" });
+          const increment = CLOCKS[timeControlRef.current].increment * 1000;
+          if (increment) { if (mover === "w") setWhiteMs((v) => v + increment); else setBlackMs((v) => v + increment); }
           const moves = game.current.history({ verbose: true });
           const latest = moves[moves.length - 1];
           setFen(game.current.fen());
@@ -136,7 +163,7 @@ export default function BotArenaPage() {
   }, [applyStrength]);
 
   useEffect(() => {
-    if (!ready.current || finished || thinking || game.current.turn() === humanSide || !worker.current) return;
+    if (!ready.current || finished || game.current.turn() === humanSide || !worker.current) return;
     const current = worker.current;
     setThinking(true);
     setNotice(bot.name + " is calculating…");
@@ -150,20 +177,24 @@ export default function BotArenaPage() {
         searching.current = false;
       }
     };
-  }, [fen, humanSide, bot.name, botElo, finished, thinking, engineStatus]);
+  }, [fen, humanSide, bot.name, botElo, finished, engineStatus, gameNumber]);
 
   function syncAfterHumanMove(san: string, from: Square, to: Square) {
     setFen(game.current.fen());
     setHistory(game.current.history());
     setLastMove({ from, to });
     setSelected(null);
+    setClockRunning(true);
     setNotice("You played " + san + ". " + bot.name + " is preparing its reply.");
   }
 
   function playMove(from: Square, to: Square) {
     if (finished || thinking || game.current.turn() !== humanSide) return false;
     try {
+      const mover = game.current.turn();
       const move = game.current.move({ from, to, promotion: "q" });
+      const increment = CLOCKS[timeControl].increment * 1000;
+      if (increment) { if (mover === "w") setWhiteMs((v) => v + increment); else setBlackMs((v) => v + increment); }
       syncAfterHumanMove(move.san, from, to);
       return true;
     } catch {
@@ -188,12 +219,26 @@ export default function BotArenaPage() {
     setSelected(piece && piece.color === humanSide && piece.color === game.current.turn() ? target : null);
   }
 
-  function newGame(nextSide: Side = humanSide) {
+  function resetClocks(control: TimeControl = timeControl, startImmediately = false) {
+    const initial = CLOCKS[control].minutes * 60_000;
+    setWhiteMs(initial);
+    setBlackMs(initial);
+    setFlaggedSide(null);
+    setClockRunning(startImmediately);
+  }
+
+  function changeTimeControl(control: TimeControl) {
+    setTimeControl(control);
+    newGame(humanSide, control);
+  }
+
+  function newGame(nextSide: Side = humanSide, control: TimeControl = timeControl) {
     worker.current?.postMessage("stop");
     searching.current = false;
     searchFen.current = null;
     game.current = new Chess();
     setGameNumber((value) => value + 1);
+    resetClocks(control, nextSide === "b");
     setFen(game.current.fen());
     setHistory([]);
     setLastMove(null);
@@ -203,6 +248,31 @@ export default function BotArenaPage() {
     setNotice(nextSide === "w" ? "New match. You are White—make the first move." : "New match. " + bot.name + " plays White and moves first.");
     setEngineError("");
   }
+
+  useEffect(() => {
+    if (!clockRunning || finished) return;
+    const timer = window.setInterval(() => {
+      if (game.current.turn() === "w") setWhiteMs((value) => Math.max(0, value - 250));
+      else setBlackMs((value) => Math.max(0, value - 250));
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [clockRunning, fen, finished, timeControl]);
+
+  useEffect(() => {
+    if (clockRunning && !finished && whiteMs <= 0) {
+      setFlaggedSide("w");
+      worker.current?.postMessage("stop");
+      setThinking(false);
+    }
+  }, [whiteMs, clockRunning, finished]);
+
+  useEffect(() => {
+    if (clockRunning && !finished && blackMs <= 0) {
+      setFlaggedSide("b");
+      worker.current?.postMessage("stop");
+      setThinking(false);
+    }
+  }, [blackMs, clockRunning, finished]);
 
   const legalTargets = selected ? game.current.moves({ square: selected, verbose: true }) : [];
   const squareStyles: Record<string, React.CSSProperties> = {};
@@ -253,6 +323,14 @@ export default function BotArenaPage() {
             <div className="bot-arena-rating"><strong>{bot.elo}</strong><span>EST. ELO</span></div>
           </div>
           <div className="bot-arena-status" aria-live="polite">{status}</div>
+          <div className="bot-arena-clocks">
+            <div className={"bot-arena-clock" + (game.current.turn() === "b" && !finished ? " active" : "")}>
+              <span>BLACK · {humanSide === "b" ? "YOU" : "BOT"}</span><strong>{formatClock(blackMs)}</strong>
+            </div>
+            <div className={"bot-arena-clock" + (game.current.turn() === "w" && !finished ? " active" : "")}>
+              <span>WHITE · {humanSide === "w" ? "YOU" : "BOT"}</span><strong>{formatClock(whiteMs)}</strong>
+            </div>
+          </div>
           <div className="bot-arena-board"><Chessboard options={chessboardOptions} /></div>
           <div className="bot-arena-controls">
             <button onClick={() => newGame()}>NEW GAME</button>
@@ -268,6 +346,11 @@ export default function BotArenaPage() {
           <section className="bot-arena-panel">
             <span className="section-kicker">SELECT YOUR CHALLENGE</span>
             <h3>CHOOSE YOUR <em>OPPONENT.</em></h3>
+            <label className="bot-arena-time-label">TIME CONTROL
+              <select value={timeControl} onChange={(event) => changeTimeControl(event.target.value as TimeControl)}>
+                {(Object.keys(CLOCKS) as TimeControl[]).map((key) => <option key={key} value={key}>{CLOCKS[key].label}</option>)}
+              </select>
+            </label>
             <div className="bot-arena-bot-list">
               {BOTS.map((option) => <button key={option.elo} className={"bot-arena-choice" + (option.elo === botElo ? " active" : "")} onClick={() => { setBotElo(option.elo); newGame(); }}>
                 <span><strong>{option.name}</strong><small>{option.title}</small></span><b>{option.elo}</b>
