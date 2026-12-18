@@ -157,6 +157,25 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true, game_id: gameId });
     }
 
+    if (action === "offer_draw") {
+      const gameId = String(body.game_id || "");
+      const { error: timeoutError } = await admin.rpc("settle_chess_timeout", { p_game_id: gameId, p_actor_id: user.id });
+      if (timeoutError) return jsonError("Could not verify the game clock. Refresh and try again.", 409);
+      const { data, error } = await admin.rpc("offer_chess_draw", { p_game_id: gameId, p_actor_id: user.id });
+      if (error) return jsonError(error.message, 409);
+      return NextResponse.json({ ok: true, status: data });
+    }
+
+    if (action === "respond_draw") {
+      const gameId = String(body.game_id || "");
+      const accept = body.accept === true;
+      const { error: timeoutError } = await admin.rpc("settle_chess_timeout", { p_game_id: gameId, p_actor_id: user.id });
+      if (timeoutError) return jsonError("Could not verify the game clock. Refresh and try again.", 409);
+      const { data, error } = await admin.rpc("respond_chess_draw", { p_game_id: gameId, p_actor_id: user.id, p_accept: accept });
+      if (error) return jsonError(error.message, 409);
+      return NextResponse.json({ ok: true, status: data });
+    }
+
     if (action === "move") {
       const gameId = String(body.game_id || "");
       const from = String(body.from || "");
