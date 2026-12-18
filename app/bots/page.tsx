@@ -43,8 +43,6 @@ export default function BotArenaPage() {
   const ready = useRef(false);
   const searching = useRef(false);
   const searchFen = useRef<string | null>(null);
-  const humanSideRef = useRef<Side>(humanSide);
-  const botEloRef = useRef(botElo);
   const [fen, setFen] = useState(game.current.fen());
   const [history, setHistory] = useState<string[]>([]);
   const [botElo, setBotElo] = useState(1500);
@@ -55,6 +53,8 @@ export default function BotArenaPage() {
   const [selected, setSelected] = useState<Square | null>(null);
   const [lastMove, setLastMove] = useState<{ from: Square; to: Square } | null>(null);
   const [engineError, setEngineError] = useState("");
+  const humanSideRef = useRef<Side>(humanSide);
+  const botEloRef = useRef(botElo);
   const bot = BOTS.find((item) => item.elo === botElo) ?? BOTS[2];
   const finished = game.current.isGameOver();
   const status = finished ? formatResult(game.current) : thinking ? bot.name + " is thinking…" : (game.current.turn() === "w" ? "White" : "Black") + " to move" + (game.current.isCheck() ? " · Check" : "");
