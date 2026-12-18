@@ -18,6 +18,7 @@ type Profile = {
   chess_title: string | null;
   created_at: string;
 };
+type PlayerStats = { rating: number; wins: number; losses: number; draws: number; games_played: number };
 type Game = {
   id: string;
   white_player_id: string;
@@ -36,6 +37,7 @@ export default function PublicPlayerProfile() {
   const [friendBusy, setFriendBusy] = useState(false);
   const [actionNotice, setActionNotice] = useState("");
   const [games, setGames] = useState<Game[]>([]);
+  const [playerStats, setPlayerStats] = useState<PlayerStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -72,6 +74,9 @@ export default function PublicPlayerProfile() {
           setFriendState(relation.status === "accepted" ? "accepted" : relation.sender_id === authData.user.id ? "outgoing" : "incoming");
         }
       }
+      const stats = await supabase!.from("player_stats")
+        .select("rating,wins,losses,draws,games_played").eq("user_id", player.id).maybeSingle();
+      if (alive && stats.data) setPlayerStats(stats.data as PlayerStats);
       const history = await supabase!.from("games")
         .select("id,white_player_id,black_player_id,result,completed_at,time_control")
         .eq("status", "completed")
@@ -166,6 +171,7 @@ export default function PublicPlayerProfile() {
               <div><small>MEMBER SINCE</small><strong>{new Date(profile.created_at).toLocaleDateString(undefined, { year: "numeric", month: "long" })}</strong></div>
             </div>
             <div className="public-stats">
+              <article><strong>{playerStats?.rating ?? 1200}</strong><span>CHESS ELO</span></article>
               <article><strong>{games.length}</strong><span>RECENT GAMES</span></article>
               <article><strong>{wins}</strong><span>WINS</span></article>
               <article><strong>{losses}</strong><span>LOSSES</span></article>
