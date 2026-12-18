@@ -20,7 +20,8 @@ const menus = [
     { label: "Custom Puzzles", href: null, icon: "📖" },
   ]},
   { label: "PLAY", items: [
-    { label: "Play Bots", href: "/practice", icon: "🤖" },
+    { label: "Bot Arena", href: "/bots", icon: "🤖" },
+    { label: "Practice Coach", href: "/practice", icon: "♞" },
     { label: "Play Online", href: "/play/online", icon: "♟" },
     { label: "Friends", href: "/friends", icon: "♧" },
     { label: "Tournaments", href: null, icon: "🏆" },
