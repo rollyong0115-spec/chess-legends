@@ -5,7 +5,7 @@ import Link from "next/link";
 
 type Challenge = {
   id: string; challenger_id: string; challenged_id: string; status: string; game_id: string | null;
-  time_control: string; created_at: string; expires_at: string; incoming: boolean;
+  time_control: string; rated: boolean; created_at: string; expires_at: string; incoming: boolean;
   opponent: { id: string; username: string; display_name: string | null; avatar_url: string | null } | null;
 };
 
@@ -102,7 +102,7 @@ export default function OnlineLobbyPage() {
           {challenges.length === 0 ? <p className="online-empty">No pending challenges. When someone invites you, it will appear here.</p> : (
             <div className="online-challenge-list">{challenges.map((challenge) => (
               <article className="online-challenge-row" key={challenge.id}>
-                <div><strong>{challenge.opponent?.display_name || challenge.opponent?.username || "Chess player"}</strong><span>@{challenge.opponent?.username || "player"} · {challenge.time_control}</span><small>{challenge.incoming ? "INCOMING INVITATION" : "WAITING FOR THEIR RESPONSE"}</small></div>
+                <div><strong>{challenge.opponent?.display_name || challenge.opponent?.username || "Chess player"}</strong><span>@{challenge.opponent?.username || "player"} · {challenge.time_control} · {challenge.rated ? "RATED" : "FRIENDLY"}</span><small>{challenge.incoming ? "INCOMING INVITATION" : "WAITING FOR THEIR RESPONSE"}</small></div>
                 {challenge.status === "accepted" && challenge.game_id ? <Link className="button primary" href={"/play/online/" + challenge.game_id}>OPEN MATCH ↗</Link> : challenge.incoming ? <div className="online-challenge-actions"><button className="button primary" disabled={busy} onClick={() => void respond(challenge, true)}>ACCEPT</button><button className="button secondary" disabled={busy} onClick={() => void respond(challenge, false)}>DECLINE</button></div> : challenge.status === "pending" ? <div className="online-challenge-actions"><span className="online-pending">WAITING</span><button className="button secondary" disabled={busy} onClick={() => void cancel(challenge)}>CANCEL</button></div> : <span className="online-pending">ACCEPTED</span>}
               </article>
             ))}</div>
