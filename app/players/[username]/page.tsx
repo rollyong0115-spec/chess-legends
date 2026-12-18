@@ -117,10 +117,10 @@ export default function PublicPlayerProfile() {
     const outcome = won ? "Victory" : drawn ? "Draw" : "Defeat";
     const date = game.completed_at ? new Date(game.completed_at).toLocaleDateString() : "Completed";
     return (
-      <article className="history-row" key={game.id}>
+      <Link className="history-row" href={"/play/online/" + game.id + "/replay"} key={game.id}>
         <div><strong>{outcome}</strong><small>{game.time_control || "Standard"} · {date}</small></div>
-        <span>{game.result}</span>
-      </article>
+        <span>{game.result} · REPLAY ↗</span>
+      </Link>
     );
   });
 
