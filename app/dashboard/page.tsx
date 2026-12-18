@@ -159,7 +159,7 @@ export default function PlayerDashboard() {
             const isWhite = game.white_player_id === user.id;
             const won = (isWhite && game.result === "1-0") || (!isWhite && game.result === "0-1");
             const drawn = game.result === "1/2-1/2";
-            return <article className="dashboard-match" key={game.id}><div><strong>{game.status === "completed" ? (won ? "Victory" : drawn ? "Draw" : "Defeat") : "Game in progress"}</strong><small>{game.time_control || "Standard"} · {game.started_at ? new Date(game.started_at).toLocaleDateString() : "Date pending"}</small></div><span>{game.result || game.status}</span></article>;
+            return <article className="dashboard-match" key={game.id}><div><strong>{game.status === "completed" ? (won ? "Victory" : drawn ? "Draw" : "Defeat") : "Game in progress"}</strong><small>{game.time_control || "Standard"} · {game.started_at ? new Date(game.started_at).toLocaleDateString() : "Date pending"}</small></div><span>{game.result || game.status}</span>{game.status === "completed" ? <Link href={"/play/online/" + game.id + "/replay"}>REPLAY ↗</Link> : <Link href={"/play/online/" + game.id}>OPEN ↗</Link>}</article>;
           })}
         </div>
         <aside className="dashboard-community">
