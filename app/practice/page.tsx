@@ -527,15 +527,10 @@ export default function PracticePage() {
 
   return (
     <main className="chess-practice">
-      <nav className="nav">
-        <Link className="brand" href="/">♞ CHESS LEGENDS</Link>
-        <div className="nav-links"><Link className="nav-link" href="/academy">ACADEMY</Link><Link className="nav-link" href="/learn">PIECE GUIDE</Link><Link className="nav-link" href="/dashboard">DASHBOARD</Link></div>
-      </nav>
-
       <header className="practice-hero">
-        <div className="section-kicker">YOUR FIRST MOVE STARTS HERE</div>
-        <h1>THE PRACTICE <em>BOARD.</em></h1>
-        <p>Play a friendly computer opponent, learn at your own pace, or practice with a friend. Every move follows the real rules of chess.</p>
+        <div className="section-kicker">YOUR PERSONAL CHESS TRAINING ROOM</div>
+        <h1>Practice Chess.<br/><em>Understand Every Move.</em></h1>
+        <p>Play against Stockfish or a friend, explore every position, and learn the ideas behind each move. Start at your level and improve one decision at a time.</p>
       </header>
 
       <section className="practice-layout">
