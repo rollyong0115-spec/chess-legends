@@ -1056,3 +1056,37 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{
   .practice-mode-buttons { flex-wrap: wrap; }
   .practice-mode-buttons button { flex: 1 1 120px; }
 }
+
+
+/* Practice 2.0 — clearer hierarchy and responsive training workspace */
+.practice-hero{padding-top:76px;padding-bottom:48px}
+.practice-hero h1{max-width:980px;font-size:clamp(42px,6.4vw,76px);line-height:1.06;letter-spacing:-1.8px}
+.practice-hero h1 em{display:inline-block}
+.practice-hero p{max-width:690px;font-size:14px}
+.practice-layout{grid-template-columns:minmax(0,1.12fr) minmax(285px,.88fr);max-width:1440px;gap:28px;padding-top:34px}
+.practice-modern-board{max-width:700px}
+.practice-mode-panel{border-radius:12px}
+.practice-coach,.practice-panel{border-radius:12px}
+.practice-board-controls button{min-height:42px;padding:12px 17px}
+.practice-mode-buttons button{min-height:44px}
+.practice-settings select{min-height:44px}
+.practice-modern-board{touch-action:pan-y}
+@media(max-width:900px){
+  .practice-layout{grid-template-columns:minmax(0,1fr);max-width:760px;padding-left:6%;padding-right:6%;gap:22px}
+  .practice-board-wrap{width:100%}
+  .practice-modern-board{max-width:min(100%,680px)}
+  .practice-side{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .practice-side>.practice-coach,.practice-side>.practice-panel{margin:0}
+  .practice-side>.practice-learn-link{grid-column:1/-1}
+}
+@media(max-width:600px){
+  .practice-hero{padding:54px 7% 30px}
+  .practice-hero h1{font-size:clamp(36px,10vw,48px);letter-spacing:-1px;line-height:1.08}
+  .practice-hero p{font-size:12px;line-height:1.75}
+  .practice-layout{padding:22px 4% 55px;gap:16px}
+  .practice-side{grid-template-columns:1fr}
+  .practice-modern-board{max-width:100%;width:100%}
+  .practice-modern-board>div{width:100%!important;max-width:100%!important}
+  .practice-status{font-size:16px}
+  .practice-mode-panel{padding:15px}
+}
